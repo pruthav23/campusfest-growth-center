@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Sparkles, Shuffle } from 'lucide-react';
 import { db, metrics, type CampaignMetric, type CampaignMetrics } from '../lib/api';
-import { campaignColor, inr, lakh, num, pct, dmy, signed } from '../lib/format';
+import { campaignColor, inr, lakh, money, num, pct, dmy, signed } from '../lib/format';
 import { useApp, useLoad } from '../state';
-import { Button, Card, Dot, ErrorBox, Field, Input, Loading, Note, Select, SignalBadge, Td, Th, cx, navKeys, itemProps } from '../components/ui';
+import { Button, Card, Takeaway, Dot, ErrorBox, Field, Input, Loading, Note, Select, SignalBadge, Td, Th, cx, navKeys, itemProps } from '../components/ui';
 import { openCampaign } from './Campaigns';
+import * as I from '../lib/insights';
+import Backtest from '../components/Backtest';
 
 const COLUMNS = [
   { key: 'scale', blurb: 'Cheap per visitor and healthy. Add budget.' }, { key: 'keep', blurb: 'Near target. Maintain and watch.' },
@@ -22,7 +24,7 @@ export default function Decide() {
   const sum = (f: (c: CampaignMetric) => number) => d.campaigns.reduce((a, c) => a + f(c), 0);
   return (
     <div className="space-y-5">
-      <Card title="Scale, keep, fix or stop" subtitle={`As of ${dmy(app.asOf)}. Each card shows cost per visitor and its multiple of the target. ▲ Scale: cheap and healthy, add budget. ● Keep: near target. ◆ Fix: a specific problem (low intent, cancellations, gate failures or saturation). ■ Stop: more than 2× the target. Select a campaign for the reasons; thresholds are editable in Data & settings.`}
+      <Card title="Scale, keep, fix or stop" takeaway={I.signals(d)} subtitle={`As of ${dmy(app.asOf)}. Each card shows cost per visitor and its multiple of the target. ▲ Scale: cheap and healthy, add budget. ● Keep: near target. ◆ Fix: a specific problem (low intent, cancellations, gate failures or saturation). ■ Stop: more than 2× the target. Select a campaign for the reasons; thresholds are editable in Data & settings.`}
             action={<Button size="sm" variant="ghost" onClick={() => app.openChat('Given the current signals, how should we reallocate the remaining budget? Simulate the best option and propose it.')}><Sparkles className="h-4 w-4" />Ask for a plan</Button>}>
         <div className="grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-4">
           {COLUMNS.map((k) => {
@@ -46,7 +48,7 @@ export default function Decide() {
         {other.length > 0 && <p className="mt-3 text-xs text-muted">Not judged: {other.map((c) => `${c.campaign_name} (${c.signal.replace('_', ' ')})`).join(', ')}</p>}
       </Card>
       <div className="grid gap-5 xl:grid-cols-5">
-        <Card className="xl:col-span-3" title="Budget allocation" subtitle="Planned budget vs spend so far, in lakh. Per-campaign budgets are a simulated allocation (the dataset has only a total). Select a campaign for projected spend, or change budgets with the simulator.">
+        <Card className="xl:col-span-3" title="Budget allocation" takeaway={I.budget(d)} subtitle="Planned budget vs spend so far, in lakh. Per-campaign budgets are a simulated allocation (the dataset has only a total). Select a campaign for projected spend, or change budgets with the simulator.">
           <table className="w-full" onKeyDown={navKeys}>
             <thead className="border-y border-line bg-surface-2"><tr><Th>Campaign</Th><Th right>Planned</Th><Th right>Spent</Th></tr></thead>
             <tbody className="divide-y divide-line">
@@ -62,6 +64,7 @@ export default function Decide() {
         </Card>
         <Card className="xl:col-span-2" title="Reallocation simulator" subtitle="What happens to visitors if we move budget?"><Simulator campaigns={d.campaigns} cm={d} /></Card>
       </div>
+      <Backtest />
     </div>
   );
 }
@@ -119,6 +122,7 @@ function Simulator({ campaigns }: { campaigns: CampaignMetric[]; cm: CampaignMet
         </div>
       )}
       <Button variant="primary" className="w-full" disabled={!res || !!res?.error || from === to} onClick={apply}><Shuffle className="h-4 w-4" />Apply budget shift + create task</Button>
+      {res && !res.error && a && b && <Takeaway className="rounded-lg">{res.net_visitors > 0 ? `Worth it: moving ${money(amount)} from ${a.campaign_name} to ${b.campaign_name} brings about ${signed(res.net_visitors)} visitors.` : `Not worth it: this move loses about ${num(Math.abs(res.net_visitors))} visitors.`}</Takeaway>}
     </div>
   );
 }

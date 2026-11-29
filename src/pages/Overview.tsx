@@ -1,11 +1,13 @@
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, ListChecks } from 'lucide-react';
 import type React from 'react';
 import { metrics, type Overview as OV, type CampaignMetrics, type SeriesRow } from '../lib/api';
 import { inr, lakh, num, pct, dmy, niceTicks, signed } from '../lib/format';
 import { useApp, useLoad } from '../state';
 import { reducedMotion } from '../theme/theme';
-import { Card, ErrorBox, Loading, ProgressBar, Note, Button, navKeys, itemProps } from '../components/ui';
+import { Card, ErrorBox, Loading, ProgressBar, Note, Button, Takeaway, navKeys, itemProps } from '../components/ui';
+import * as I from '../lib/insights';
+import { openBrief } from '../components/Brief';
 import ChartFrame from '../components/ChartFrame';
 import { Facts, Formulas, Section, Sources } from '../components/DetailCard';
 
@@ -26,21 +28,21 @@ export default function Overview({ go }: { go: (page: string) => void }) {
     <div className="space-y-5">
       <Headline o={o} cm={cm.data} go={go} onAsk={() => openChat(pre ? 'Are we on track to hit the visitor goal? What is the biggest risk and what should we do this week?' : 'Why did we miss or hit the visitor goal, and what should we change next year?')} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" onKeyDown={navKeys}>
-        <Kpi o={o} label="Verified visitors" value={o.actuals.verified_external_visitors} goal={t.unique_external_visitors_goal} projected={o.projection.verified_visitors}
+        <Kpi kind="visitors" o={o} label="Verified visitors" value={o.actuals.verified_external_visitors} goal={t.unique_external_visitors_goal} projected={o.projection.verified_visitors}
              formula="Distinct external people with an admitted AND verified check-in on or before the date" sources={[SRC.chk, SRC.people, SRC.tgt]}
              extra={<p className="text-sm text-ink-2">{pre ? `Projection assumes ${pct(o.assumptions.assumed_show_up_rate)} show-up + ${num(o.assumptions.expected_walk_ins)} walk-ins.` : `Includes ${num(o.actuals.walk_in_visitors)} walk-ins.`}</p>} />
-        <Kpi o={o} label="Registered" value={o.actuals.registered_people} goal={t.registration_goal} projected={o.projection.registered_people}
+        <Kpi kind="registered" o={o} label="Registered" value={o.actuals.registered_people} goal={t.registration_goal} projected={o.projection.registered_people}
              formula="Distinct external people with a registration created on or before the date" sources={[SRC.reg, SRC.tgt]}
              extra={<Facts items={[['Confirmed', num(o.actuals.confirmed)], ['Cancelled', num(o.actuals.cancelled)], ['Waitlisted', num(o.actuals.waitlisted)], ['Still interested', num(o.actuals.interested)]]} />} />
-        <Kpi o={o} label="Identified people" value={o.actuals.identified_external_people} goal={t.identified_external_people_goal}
+        <Kpi kind="identified" o={o} label="Identified people" value={o.actuals.identified_external_people} goal={t.identified_external_people_goal}
              formula="Distinct external people with first_seen_at on or before the date (walk-ins included)" sources={[SRC.people, SRC.tgt]} />
-        <Kpi o={o} label="Marketing spend" value={o.actuals.marketing_spend_inr} goal={t.marketing_budget_inr} projected={o.projection.marketing_spend_inr} money invert
+        <Kpi kind="spend" o={o} label="Marketing spend" value={o.actuals.marketing_spend_inr} goal={t.marketing_budget_inr} projected={o.projection.marketing_spend_inr} money invert
              formula="Sum of net daily spend with activity_date on or before the date" sources={[SRC.dm, SRC.tgt]}
              extra={series.data ? <Section title="Spend vs budget"><SpendChart rows={series.data} budget={t.marketing_budget_inr} /></Section> : undefined} />
       </div>
       <div className="grid gap-5 xl:grid-cols-5">
-        <Card className="xl:col-span-2" title="Where people drop out" subtitle={`Distinct campaign-attributed people at each step, as of ${dmy(asOf)}. Walk-ins are excluded. Impressions, clicks and sessions are anonymous platform events, not people, so they are not shown here.`}><Funnel o={o} /></Card>
-        <Card className="xl:col-span-3" title="Progress vs goals" subtitle="Cumulative distinct people: registered (solid), confirmed (long dash), verified visitors (dotted). Horizontal dashed lines are the goals in effect on the selected date.">
+        <Card className="xl:col-span-2" title="Where people drop out" takeaway={I.funnel(o)} subtitle={`Distinct campaign-attributed people at each step, as of ${dmy(asOf)}. Walk-ins are excluded. Impressions, clicks and sessions are anonymous platform events, not people, so they are not shown here.`}><Funnel o={o} /></Card>
+        <Card className="xl:col-span-3" title="Progress vs goals" takeaway={I.progress(o)} subtitle="Cumulative distinct people: registered (solid), confirmed (long dash), verified visitors (dotted). Horizontal dashed lines are the goals in effect on the selected date.">
           {series.data ? <ProgressChart rows={series.data} o={o} /> : <Loading />}
         </Card>
       </div>
@@ -49,13 +51,15 @@ export default function Overview({ go }: { go: (page: string) => void }) {
 }
 
 function Headline({ o, cm, go, onAsk }: { o: OV; cm: CampaignMetrics | null; go: (p: string) => void; onAsk: () => void }) {
+  const app = useApp();
   const goal = o.targets.unique_external_visitors_goal;
   const pre = o.phase === 'pre_event';
   const v = pre ? o.projection.verified_visitors : o.actuals.verified_external_visitors;
   const count = (k: string) => cm?.campaigns.filter((c) => c.signal === k).length ?? 0;
   const chips = [['stop', '■', 'Stop'], ['fix', '◆', 'Fix'], ['scale', '▲', 'Scale']].filter(([k]) => count(k) > 0);
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl bg-hero p-5 text-on-hero">
+    <div className="overflow-hidden rounded-xl bg-hero text-on-hero">
+    <div className="flex flex-wrap items-end justify-between gap-4 p-5">
       <div className="min-w-0">
         <p className="text-xs font-bold uppercase tracking-wider text-on-hero-2">{pre ? `Projected · ${o.days_to_event} days to go` : o.phase === 'live' ? 'Live' : 'Final'} · as of {dmy(o.as_of)}</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-3"><span className="num text-[2.75rem] font-semibold leading-none">{num(v)}</span>
@@ -70,13 +74,18 @@ function Headline({ o, cm, go, onAsk }: { o: OV; cm: CampaignMetrics | null; go:
           </div>
         )}
       </div>
-      <Button onClick={onAsk} className="!bg-transparent !text-on-hero ring-1 !ring-on-hero-2"><Sparkles className="h-4 w-4" />Ask the analyst</Button>
+      <div className="flex flex-wrap gap-2">
+        {cm && <Button variant="primary" onClick={() => openBrief(app, o, cm)}><ListChecks className="h-4 w-4" />Brief me</Button>}
+        <Button onClick={onAsk} className="!bg-transparent !text-on-hero ring-1 !ring-on-hero-2"><Sparkles className="h-4 w-4" />Ask the analyst</Button>
+      </div>
+    </div>
+    <Takeaway className="text-base">{I.hero(o, cm)}</Takeaway>
     </div>
   );
 }
 
-function Kpi({ o, label, value, goal, projected, money, invert, formula, sources, extra }:
-  { o: OV; label: string; value: number; goal: number; projected?: number; money?: boolean; invert?: boolean; formula: string; sources: string[]; extra?: React.ReactNode }) {
+function Kpi({ kind, o, label, value, goal, projected, money, invert, formula, sources, extra }:
+  { kind: 'visitors' | 'registered' | 'identified' | 'spend'; o: OV; label: string; value: number; goal: number; projected?: number; money?: boolean; invert?: boolean; formula: string; sources: string[]; extra?: React.ReactNode }) {
   const { openDetail } = useApp();
   const f = (x: number) => (money ? lakh(x) : num(x));
   const ratio = goal ? value / goal : 0;
@@ -97,11 +106,14 @@ function Kpi({ o, label, value, goal, projected, money, invert, formula, sources
       {pre && <Note>Before the event, projected visitors are <b>expected</b>, not actual (assumption: {pct(o.assumptions.assumed_show_up_rate)} show-up).</Note>}
     </> });
   return (
-    <div {...itemProps(open, `${label}: ${f(value)} of ${f(goal)}. Open details`)} className="cursor-pointer rounded-xl bg-surface p-4 ring-1 ring-line hover:ring-brand">
+    <div {...itemProps(open, `${label}: ${f(value)} of ${f(goal)}. ${I.kpi(kind, o)}. Open details`)} className="flex cursor-pointer flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-line hover:ring-brand">
+      <div className="flex-1 p-4">
       <p className="text-sm font-semibold text-muted">{label}</p>
       <p className="num mt-1 text-[1.875rem] font-semibold leading-none text-ink">{f(value)}</p>
       <div className="mt-3"><ProgressBar value={ratio} marker={pRatio} tone={tone as any} label={`${label} progress`} /></div>
       <p className="mt-2 text-sm text-muted">{pct(ratio)} of {f(goal)} <span className={ok ? 'text-good-text' : 'text-bad-text'}>{ok ? '▲' : '▼'}</span></p>
+      </div>
+      <Takeaway className="!py-2 text-sm">{I.kpi(kind, o)}</Takeaway>
     </div>
   );
 }

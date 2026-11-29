@@ -5,6 +5,7 @@ import { dmy, dmyTime } from '../lib/format';
 import { useApp, useLoad } from '../state';
 import { Button, Card, Chip, Chips, ErrorBox, Field, Input, Loading, Modal, Select, Textarea, cx, navKeys, itemProps } from '../components/ui';
 import DateField from '../components/DateField';
+import * as I from '../lib/insights';
 import { Facts, Section, Sources } from '../components/DetailCard';
 
 const STATUSES: Task['status'][] = ['todo', 'in_progress', 'blocked', 'done'];
@@ -38,7 +39,7 @@ export default function Tasks() {
 
   return (
     <div className="space-y-5">
-      <Card title="Execution board" subtitle={`"Today" is the selected date (${dmy(asOf)}), so ${overdue} open task${overdue === 1 ? ' is' : 's are'} overdue. Select a task for its description, the data behind it and edits.`}
+      <Card title="Execution board" takeaway={I.tasks(tasks.data, asOf)} subtitle={`"Today" is the selected date (${dmy(asOf)}), so ${overdue} open task${overdue === 1 ? ' is' : 's are'} overdue. Select a task for its description, the data behind it and edits.`}
             action={<><Button size="sm" variant="ghost" onClick={() => openChat('Review our open and overdue tasks against current campaign performance. What is missing or should be re-prioritised?')}><Sparkles className="h-4 w-4" />Review with AI</Button>
                       <Button size="sm" variant="primary" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />New task</Button></>}>
         <div className="flex flex-wrap items-end gap-3">

@@ -33,6 +33,8 @@ All sizes are rem, so the layout follows the user's text size (checked at 200%).
 | `--brand-soft` | `#e8ecff` | `#1c2350` |
 | `--on-brand` | `#ffffff` | `#07090f` |
 | `--hero` | `#0b0f19` | `#161c33` |
+| `--callout` (takeaway line) | `#ffd43b` | `#ffd43b` |
+| `--on-callout` | `#0b0f19` | `#0b0f19` |
 | `--good` | `#14803c` | `#3ecf72` |
 | `--good-text` | `#0f6b31` | `#5fdc8c` |
 | `--warn` | `#b26b00` | `#f2b13d` |

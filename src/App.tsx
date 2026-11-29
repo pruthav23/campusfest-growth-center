@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { LayoutDashboard, Megaphone, Scale, ListChecks, Database, Loader2, Moon, Sun } from 'lucide-react';
+import { LayoutDashboard, Megaphone, Scale, ListChecks, Database, Loader2, Moon, Sun, Play, Pause } from 'lucide-react';
 import { initConfig, db, importWorkbook } from './lib/api';
-import { dmy } from './lib/format';
+import { dmy, addDays } from './lib/format';
 import { AppProvider, useApp } from './state';
 import { Button, Chip, Chips, ErrorBox, cx } from './components/ui';
 import { DetailHost } from './components/DetailCard';
@@ -82,11 +82,23 @@ function Shell() {
 
 function AsOf({ start, end }: { start?: string; end?: string }) {
   const { asOf, setAsOf } = useApp();
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing || !end || !start) return;
+    const id = setInterval(() => {
+      setAsOf((d: string) => { const n = addDays(d, 7); if (n >= end) { setPlaying(false); return end; } return n; });
+    }, 2200);
+    return () => clearInterval(id);
+  }, [playing, end, start]);
+  const toggle = () => { if (!playing && end && start && asOf >= end) setAsOf(addDays(start, 14)); setPlaying(!playing); };
   const presets = [['2025-02-15', 'Mid Feb'], ['2025-03-15', 'Mid Mar'], ['2025-04-11', 'Event eve'], [end ?? '2025-04-20', 'Final']];
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-sm font-semibold text-ink-2" title="Every number shows the state at the end of this day (IST)">As of</span>
-      <DateField label="As-of date" value={asOf} min={start} max={end} onChange={setAsOf} align="right" />
+      <DateField label="As-of date" value={asOf} min={start} max={end} onChange={(v) => { setPlaying(false); setAsOf(v); }} align="right" />
+      <button onClick={toggle} aria-pressed={playing} aria-label={playing ? 'Pause replay' : 'Replay the campaign week by week'} title="Replay the campaign week by week"
+              className={cx('inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold ring-1', playing ? 'bg-callout text-on-callout ring-callout' : 'bg-surface text-ink ring-line-strong hover:bg-hover')}>
+        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}{playing ? 'Pause' : 'Replay'}</button>
       <div className="hidden sm:block"><Chips label="Date presets">{presets.map(([d, l]) => <Chip key={l} active={asOf === d} onClick={() => setAsOf(d)}>{l}</Chip>)}</Chips></div>
     </div>
   );

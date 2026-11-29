@@ -26,21 +26,33 @@ export function Info({ children, label = 'More information' }: { children: React
   );
 }
 
-// Collapsible section: closed by default, so pages stay quiet until asked
-export function Disclosure({ title, children, open }: { title: ReactNode; children: ReactNode; open?: boolean }) {
+// The one line a reader must not miss: high-contrast yellow strip, always the last thing in a card
+export function Takeaway({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <details open={open} className="group rounded-xl bg-surface ring-1 ring-line">
+    <p className={cx('flex items-start gap-2 bg-callout px-4 py-2.5 text-[0.95rem] font-semibold leading-snug text-on-callout sm:px-5', className)}>
+      <span aria-hidden className="font-bold">→</span><span><span className="sr-only">Key takeaway: </span>{children}</span>
+    </p>
+  );
+}
+
+// Collapsible section: closed by default, so pages stay quiet until asked
+export function Disclosure({ title, children, open, takeaway }: { title: ReactNode; children: ReactNode; open?: boolean; takeaway?: ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-xl bg-surface ring-1 ring-line">
+    <details open={open} className="group">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-base font-bold uppercase tracking-wide text-ink sm:px-5 [&::-webkit-details-marker]:hidden">
         {title}<span aria-hidden className="text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
       </summary>
       <div className="@container border-t border-line px-4 pb-5 pt-3 sm:px-5">{children}</div>
     </details>
+    {takeaway && <Takeaway>{takeaway}</Takeaway>}
+    </div>
   );
 }
 
-export function Card({ title, subtitle, action, children, className }: { title?: ReactNode; subtitle?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Card({ title, subtitle, action, children, className, takeaway }: { title?: ReactNode; subtitle?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; takeaway?: ReactNode }) {
   return (
-    <section className={cx('@container min-w-0 rounded-xl bg-surface ring-1 ring-line', className)}>
+    <section className={cx('@container flex min-w-0 flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-line', className)}>
       {(title || action) && (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-brand px-4 pt-2 pb-1 sm:px-5">
           <div className="flex min-w-0 items-center gap-1">
@@ -50,7 +62,8 @@ export function Card({ title, subtitle, action, children, className }: { title?:
           {action && <div className="flex flex-wrap gap-2">{action}</div>}
         </header>
       )}
-      <div className="px-4 pb-5 pt-3 sm:px-5">{children}</div>
+      <div className="flex-1 px-4 pb-5 pt-3 sm:px-5">{children}</div>
+      {takeaway && <Takeaway>{takeaway}</Takeaway>}
     </section>
   );
 }

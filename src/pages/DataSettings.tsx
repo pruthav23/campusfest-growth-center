@@ -10,8 +10,8 @@ import { useApp, useLoad } from '../state';
 import { Button, Disclosure, Info, ErrorBox, Field, Input, Loading, Note, Td, Th, cx, navKeys, itemProps } from '../components/ui';
 
 // Sections start collapsed; the short description shows once a section is opened.
-function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
-  return <Disclosure title={title}>{subtitle && <p className="mb-3 text-sm text-muted">{subtitle}</p>}{children}</Disclosure>;
+function Card({ title, subtitle, children, takeaway }: { title: string; subtitle?: string; children: React.ReactNode; takeaway?: React.ReactNode }) {
+  return <Disclosure title={title} takeaway={takeaway}>{subtitle && <p className="mb-3 text-sm text-muted">{subtitle}</p>}{children}</Disclosure>;
 }
 
 export default function DataSettings() {
@@ -25,8 +25,9 @@ export default function DataSettings() {
 }
 
 function Targets() {
-  const { refresh, toast } = useApp();
+  const { refresh, toast, asOf } = useApp();
   const t = useLoad(() => db.targets(), []);
+  const cur = [...(t.data ?? [])].filter((x) => x.effective_at.slice(0, 10) <= asOf).pop() ?? t.data?.[0];
   const [f, setF] = useState({ effective: '2025-03-20', identified: '3600', regs: '3200', visitors: '2200', budget: '300000', label: 'Team revision' });
   const add = async () => {
     try {
@@ -37,7 +38,8 @@ function Targets() {
   };
   const del = async (id: number) => { if (!confirm('Delete this target version?')) return; try { await db.deleteTarget(id); refresh(); } catch (e: any) { toast(e.message, 'error'); } };
   return (
-    <Card title="Targets and budget" subtitle="Versioned plan. A new version takes effect at 09:00 IST on its date; earlier snapshots keep the earlier version.">
+    <Card title="Targets and budget" subtitle="Versioned plan. A new version takes effect at 09:00 IST on its date; earlier snapshots keep the earlier version."
+          takeaway={cur ? `To stay within ${lakh(cur.marketing_budget_inr)}, each visitor can cost at most ${inr(cur.marketing_budget_inr / cur.unique_external_visitors_goal)}.` : undefined}>
       {t.data ? (
         <div>
           <table className="w-full">
@@ -78,7 +80,8 @@ function Settings() {
     catch (e: any) { toast(e.message, 'error'); }
   };
   return (
-    <Card title="Assumptions and decision thresholds" subtitle="Assumptions feed projections; thresholds decide scale / fix / stop. The dashboard and the AI analyst both read these.">
+    <Card takeaway={s.data ? (() => { const g = (k: string) => s.data!.find((x) => x.key === k)?.value; return `■ Stop when a visitor costs more than ${g('stop_cpv_ratio')}× the target; ▲ Scale at ${g('scale_cpv_ratio')}× or less. Change these to match your risk appetite.`; })() : undefined}
+          title="Assumptions and decision thresholds" subtitle="Assumptions feed projections; thresholds decide scale / fix / stop. The dashboard and the AI analyst both read these.">
       {s.error && <ErrorBox error={s.error} />}
       {!s.data ? <Loading /> : (
         <div className="space-y-4">
@@ -126,7 +129,8 @@ function Dataset() {
   const last = dq.data?.last_import;
   const tables = last?.stats?.tables as Record<string, any> | undefined;
   return (
-    <Card title="Dataset" subtitle="Source data from the RISA attendee workbook, cleaned on import.">
+    <Card title="Dataset" subtitle="Source data from the RISA attendee workbook, cleaned on import."
+          takeaway={dq.data ? (() => { const p = dq.data.people_by_type ?? {}; const tot = Object.values(p).reduce((a: number, v) => a + Number(v), 0); return `Only ${num(p.external ?? 0)} of ${num(tot)} people count toward goals: staff, test and internal entries are left out.`; })() : undefined}>
       <div className="flex flex-wrap gap-2">
         <Button onClick={reset} disabled={!!busy}><RotateCcw className="h-4 w-4" />Reset to original</Button>
         <Button onClick={() => fileRef.current?.click()} disabled={!!busy}><Upload className="h-4 w-4" />Import a changed workbook</Button>
@@ -180,7 +184,8 @@ function Activity() {
     return c.title ?? c.campaign_name ?? r.row_id;
   };
   return (
-    <Card title="Change log" subtitle="Every edit made in the app, by people or by the AI (after confirmation)">
+    <Card title="Change log" subtitle="Every edit made in the app, by people or by the AI (after confirmation)"
+          takeaway={log.data ? (log.data[0] ? `Last change: ${log.data[0].op.toLowerCase()} ${log.data[0].table_name.replace(/_/g, ' ')} by ${log.data[0].actor === 'ai' ? 'the AI (confirmed)' : log.data[0].actor}, ${dmyTime(log.data[0].at)}.` : 'No edits yet: this is the original RISA data.') : undefined}>
       {log.error && <ErrorBox error={log.error} />}
       {!log.data ? <Loading /> : log.data.length === 0 ? <p className="text-sm text-muted">No changes since the last load or reset.</p> : (
         <ul className="max-h-[420px] divide-y divide-line overflow-y-auto" onKeyDown={navKeys}>
@@ -206,7 +211,7 @@ function Team() {
   const [f, setF] = useState({ name: '', role: '' });
   const add = async () => { try { await db.addTeam(f.name, f.role || 'Team member'); setF({ name: '', role: '' }); refresh(); } catch (e: any) { toast(e.message, 'error'); } };
   return (
-    <Card title="Team" subtitle="Owners available for campaigns and tasks">
+    <Card title="Team" subtitle="Owners available for campaigns and tasks" takeaway={team.data ? `${team.data.length} people can own campaigns and tasks. Every task should have one owner.` : undefined}>
       <div className="flex flex-wrap gap-2">
         {(team.data ?? []).map((t) => <span key={t.owner_id} className="rounded-full bg-surface-2 px-3 py-1 text-[0.875rem]">{t.owner_name} <span className="text-muted">· {t.role}</span></span>)}
       </div>

@@ -1,10 +1,11 @@
+import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useTheme, chartColors } from './theme/theme';
 import type { Theme } from './theme/tokens';
 
 export interface DetailSpec { key: string; title: ReactNode; subtitle?: ReactNode; badge?: ReactNode; body: ReactNode }
 interface AppState {
-  asOf: string; setAsOf: (d: string) => void;
+  asOf: string; setAsOf: React.Dispatch<React.SetStateAction<string>>;
   version: number; refresh: () => void;
   toast: (msg: string, kind?: 'ok' | 'error') => void;
   toasts: { id: number; msg: string; kind: 'ok' | 'error' }[];

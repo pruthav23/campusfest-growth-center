@@ -21,7 +21,7 @@
   --color-good: var(--good); --color-good-soft: var(--good-soft); --color-good-text: var(--good-text);
   --color-warn: var(--warn); --color-warn-soft: var(--warn-soft); --color-warn-text: var(--warn-text);
   --color-bad: var(--bad); --color-bad-soft: var(--bad-soft); --color-bad-text: var(--bad-text);
-  --color-focus: var(--focus); --color-scrim: var(--scrim);
+  --color-focus: var(--focus); --color-scrim: var(--scrim); --color-callout: var(--callout); --color-on-callout: var(--on-callout);
 }
 
 html { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; background: var(--canvas); color: var(--ink); }

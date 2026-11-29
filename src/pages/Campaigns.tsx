@@ -5,11 +5,12 @@ import { db, metrics, type CampaignMetric, type CampaignMetrics, type DailyRow }
 import { campaignColor, inr, lakh, num, pct, dmy, niceTicks } from '../lib/format';
 import { useApp, useLoad } from '../state';
 import { reducedMotion } from '../theme/theme';
-import { Button, Card, Disclosure, Dot, ErrorBox, Field, Input, Loading, Modal, Select, SignalBadge, Td, Textarea, Th, cx, navKeys, itemProps } from '../components/ui';
+import { Button, Card, Disclosure, Takeaway, Dot, ErrorBox, Field, Input, Loading, Modal, Select, SignalBadge, Td, Textarea, Th, cx, navKeys, itemProps } from '../components/ui';
 import ChartFrame from '../components/ChartFrame';
 import DateField from '../components/DateField';
 import { Facts, Fold, Formulas, Sources } from '../components/DetailCard';
 import { TaskForm } from './Tasks';
+import * as I from '../lib/insights';
 
 type App = ReturnType<typeof useApp>;
 export function openCampaign(app: App, c: CampaignMetric, cm: CampaignMetrics) {
@@ -32,7 +33,7 @@ export default function Campaigns() {
 
   return (
     <div className="space-y-5">
-      <Card title="Campaign performance" subtitle={`As of ${dmy(app.asOf)}. Target cost per visitor is ${inr(d.target_cost_per_visitor)} (budget ÷ visitor goal); ▲ means above target, ▼ below. ${pre ? `Before the event, visitors are expected: confirmed × ${pct(d.assumed_show_up_rate)} assumed show-up. ` : ''}Select a campaign to see every metric, formula and source.`}
+      <Card title="Campaign performance" takeaway={I.table(d)} subtitle={`As of ${dmy(app.asOf)}. Target cost per visitor is ${inr(d.target_cost_per_visitor)} (budget ÷ visitor goal); ▲ means above target, ▼ below. ${pre ? `Before the event, visitors are expected: confirmed × ${pct(d.assumed_show_up_rate)} assumed show-up. ` : ''}Select a campaign to see every metric, formula and source.`}
             action={<Button size="sm" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />New campaign</Button>}>
         {/* < 640px: rows of campaign, share of spend, cost per visitor */}
         <ul className="divide-y divide-line sm:hidden" onKeyDown={navKeys} aria-label="Campaigns">
@@ -62,8 +63,8 @@ export default function Campaigns() {
           </tbody>
         </table>
       </Card>
-      <Card title={`Cost per ${pre ? 'expected ' : ''}visitor`} subtitle="Lower is better. The dashed line is the target (budget ÷ visitor goal)."><CpvChart cm={d} ids={ids} /></Card>
-      <Disclosure title="Where the funnel leaks, by campaign"><LeakTable cm={d} ids={ids} /></Disclosure>
+      <Card title={`Cost per ${pre ? 'expected ' : ''}visitor`} takeaway={I.cpv(d)} subtitle="Lower is better. The dashed line is the target (budget ÷ visitor goal)."><CpvChart cm={d} ids={ids} /></Card>
+      <Disclosure title="Where the funnel leaks, by campaign" takeaway={I.leaks(d)}><LeakTable cm={d} ids={ids} /></Disclosure>
       <NewCampaign open={creating} onClose={() => setCreating(false)} existing={ids} />
     </div>
   );
@@ -137,6 +138,7 @@ function CampaignDetail({ id }: { id: string }) {
   const color = campaignColor(id, cm.data.campaigns.map((x) => x.campaign_id), app.colors.series, app.colors.other);
   return (
     <div className="@container space-y-4">
+      <Takeaway className="rounded-lg">{I.campaign(c)}</Takeaway>
       {c.issues.map((i) => <p key={i} className="rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn-text">◆ {i}</p>)}
       {c.strengths.map((i) => <p key={i} className="rounded-lg bg-good-soft px-3 py-2 text-sm text-good-text">▲ {i}</p>)}
       <Facts items={[[pre ? 'Expected visitors' : 'Visitors', num(c.expected_visitors)], ['₹ / visitor', `${inr(c.cost_per_visitor)} (${c.cpv_vs_target ?? '–'}× target)`], ['Spend', lakh(c.spend)], ['Show-up', pct(c.show_up_rate)]]} />

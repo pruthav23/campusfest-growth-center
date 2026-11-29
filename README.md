@@ -22,6 +22,16 @@ A working command center for growing **verified festival attendance**: an analyt
 
 **Time travel.** The *As of* date in the header (with presets: Mid Feb, Mid Mar, Event eve, Final) makes every view, and the AI, show the state at the end of that day in IST. Nothing that happened later is used. Before the event, visitors and cost per visitor are labelled **expected** (confirmed × assumed show-up); after it, they are actual.
 
+**Plain-language takeaways.** Every card ends in one yellow line that says what it means and what to do, written for a student organiser rather than an analyst. Examples: "We fell 150 visitors short. The main reason: 575 people confirmed but never came." and "Paid Social and Creator Partners take 55% of the money but bring only 27% of visitors." The lines are worked out from the live data (`src/lib/insights.ts`) and change when the as-of date or the data changes.
+
+**Three features for the people running the fest:**
+
+| Feature | Where | What it does |
+|---|---|---|
+| **Brief me** | Overview, next to Ask the analyst | Four lines for the weekly meeting: where we stand, the biggest leak, the best money move (amount and expected visitors, from the same simulator as the Decide page) and what to do today. Each line has *Add as task*, which puts it on the Tasks board with an owner slot and a due date. |
+| **Replay** | Header, next to the as-of date | Plays the campaign week by week, so you can watch the funnel, the signals and the takeaways change as the data arrived. |
+| **When would we have known?** | Decide | A back-test: re-runs the Stop/Fix rules every week using only the data known that week, shows the first date each campaign was flagged, and adds up the money spent after the warning. With the 2025 data, Paid Social was flagged on 05/02/2025 and ₹1.27 L went to flagged campaigns after their warnings, or roughly +792 visitors net if that money had gone to Student Referrals (an estimate: ×1.5 cost for scaling, early weeks lean pessimistic). |
+
 ---
 
 ## 2. Research and data findings

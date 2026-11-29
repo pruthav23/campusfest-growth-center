@@ -9,6 +9,8 @@ export const lakh = (v: number | null | undefined, signed = false) => {
   const s = `₹${Math.abs(n).toFixed(2)} L`;
   return n < 0 ? `−${s}` : signed && n > 0 ? `+${s}` : s;
 };
+// In sentences: full rupees below a lakh (₹20,000), lakh above (₹1.27 L). Tables keep one unit per column.
+export const money = (v: number | null | undefined) => (v !== null && v !== undefined && Math.abs(Number(v)) >= 100000 ? lakh(v) : inr(v));
 export const num = (v: number | null | undefined, digits = 0) =>
   v === null || v === undefined || Number.isNaN(Number(v)) ? '–' : Number(v).toLocaleString('en-IN', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 export const signed = (v: number, f: (x: number) => string = num) => (v > 0 ? `+${f(v)}` : v < 0 ? `−${f(Math.abs(v))}` : f(0));
