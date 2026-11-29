@@ -1,0 +1,27 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Contrast (WCAG AA, both themes)
+        run: npm run check:contrast
+      - name: Data + AI tests
+        run: npm test
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - name: Build against the local mock API
+        run: npm run build:ci
+      - name: Start mock API and preview
+        run: |
+          npm run mock:api > mock.log 2>&1 &
+          npm run preview:ci > preview.log 2>&1 &
+          npx --yes wait-on -t 120000 tcp:54321 http://localhost:4173
+      - name: No horizontal scroll at 360/390/768/1024/1440
+        run: npm run check:overflow
+      - name: Keyboard, bottom sheet, theme and date picker
+        run: npm run check:interaction

@@ -1,0 +1,22 @@
+{
+  "base": {
+    "identified": 3737.76,
+    "registered": 3042.996,
+    "confirmed": 2777.422,
+    "campaign_visitors": 2471.879,
+    "walk_ins": 125,
+    "visitors": 2596.879,
+    "cost_per_visitor": 115.523,
+    "show_up": 0.89
+  },
+  "stretch": {
+    "identified": 4123.865,
+    "registered": 3338.813,
+    "confirmed": 3051.976,
+    "campaign_visitors": 2811.075,
+    "walk_ins": 175,
+    "visitors": 2986.075,
+    "cost_per_visitor": 100.466,
+    "show_up": 0.921
+  }
+}

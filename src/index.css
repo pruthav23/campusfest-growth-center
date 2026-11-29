@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anek-latin/wdth.css";
+@import "@fontsource-variable/martian-mono/wdth.css";
+
+/* Digits (and ₹ % + − ×) inside running text use Martian Mono at the same size; letters fall through to Anek Latin. */
+@font-face {
+  font-family: "Num"; font-style: normal; font-display: swap; font-weight: 100 800;
+  src: url("../node_modules/@fontsource-variable/martian-mono/files/martian-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0030-0039, U+20B9, U+0025, U+002B, U+2212, U+00D7;
+}
+
+@theme inline {
+  --font-sans: "Num", "Anek Latin Variable", "Anek Latin", system-ui, sans-serif;
+  --font-mono: "Martian Mono Variable", "Martian Mono", ui-monospace, monospace;
+  --color-canvas: var(--canvas); --color-surface: var(--surface); --color-surface-2: var(--surface-2); --color-hover: var(--hover);
+  --color-line: var(--line); --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink); --color-ink-2: var(--ink-2); --color-muted: var(--muted);
+  --color-brand: var(--brand); --color-brand-hover: var(--brand-hover); --color-on-brand: var(--on-brand); --color-brand-soft: var(--brand-soft); --color-brand-text: var(--brand-text);
+  --color-hero: var(--hero); --color-on-hero: var(--on-hero); --color-on-hero-2: var(--on-hero-2);
+  --color-inverse: var(--inverse); --color-on-inverse: var(--on-inverse);
+  --color-good: var(--good); --color-good-soft: var(--good-soft); --color-good-text: var(--good-text);
+  --color-warn: var(--warn); --color-warn-soft: var(--warn-soft); --color-warn-text: var(--warn-text);
+  --color-bad: var(--bad); --color-bad-soft: var(--bad-soft); --color-bad-text: var(--bad-text);
+  --color-focus: var(--focus); --color-scrim: var(--scrim);
+}
+
+html { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; background: var(--canvas); color: var(--ink); }
+body { background: var(--canvas); overflow-x: hidden; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+button, a, input, select, textarea, [role="button"] { touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Markdown inside chat bubbles */
+.md > * + * { margin-top: 0.5rem; }
+.md ul { list-style: disc; padding-left: 1.1rem; } .md ol { list-style: decimal; padding-left: 1.2rem; }
+.md strong { font-weight: 650; } .md em { color: var(--muted); }
+.md h1, .md h2, .md h3 { font-weight: 650; font-size: 1rem; }
+.md table { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: var(--surface); display: block; overflow-x: auto; }
+.md th, .md td { border: 1px solid var(--line); padding: 3px 6px; text-align: left; }
+.md code { font-family: var(--font-mono); font-size: 0.8em; background: var(--surface-2); padding: 0 3px; border-radius: 3px; }
+.md a { color: var(--brand-text); text-decoration: underline; }

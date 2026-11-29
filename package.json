@@ -1,0 +1,45 @@
+{
+  "name": "campusfest-growth-center",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/db.test.ts && tsx tests/agent.test.ts",
+    "check:contrast": "tsx scripts/check-contrast.ts",
+    "check:overflow": "tsx scripts/check-overflow.ts",
+    "mock:api": "tsx tests/mock-postgrest.ts",
+    "build:ci": "VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_ANON_KEY=ci vite build",
+    "preview:ci": "vite preview --port 4173 --strictPort",
+    "check:interaction": "tsx scripts/check-interaction.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/anek-latin": "^5.3.0",
+    "@fontsource-variable/martian-mono": "^5.3.0",
+    "@supabase/supabase-js": "^2.119.2",
+    "lucide-react": "^1.83.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "recharts": "^3.11.2",
+    "remark-gfm": "^4.0.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vercel/node": "^34.0.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "playwright": "^1.65.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
