@@ -1,11 +1,20 @@
 # CampusFest Growth Center: RISA Labs Growth APM assignment (Challenge A: Attendee Growth)
 
+Prutha Vinay
+
 A working command center for growing **verified festival attendance**: an analytics dashboard, a campaign and task manager, and an embedded AI Growth Analyst. They all read the same live database through the same metric functions.
 
 - **Strategy (3 slides):** `slides/strategy.pdf` (source: `slides/slides.html`)
-- **Live app:** _add your Vercel URL here_
+- **Live app:** https://campusfest-growth-center.vercel.app
 - **Target model:** `analysis/model.py` (reproduces every number on the slides from the RISA dataset)
 - **Data findings:** `analysis/findings.md`
+
+**Five-minute tour for reviewers** (on the live app; nothing to install):
+1. **Overview → Brief me.** Four lines for the weekly meeting, each one click from becoming a task. Every card ends in a yellow line saying what it means.
+2. **Replay** (next to the date). Watch the 2025 campaign unfold week by week, using only what was known at each date.
+3. **Decide → When would we have known? → Run the back-test.** The Stop/Fix rules flagged Paid Social on 05/02/2025; ₹1.27 L still went to flagged campaigns after their warnings.
+4. **Ask the analyst** any suggested question. It answers from the same database, shows the data calls it made, and turns a recommendation into a task or budget move you confirm.
+5. **Data & settings → Reset to original** puts everything back after you've tried edits.
 
 ---
 
