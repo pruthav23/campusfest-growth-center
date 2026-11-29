@@ -26,7 +26,7 @@ for (const theme of THEMES) {
   for (const w of WIDTHS) {
     await p.setViewportSize({ width: w, height: 900 });
     for (const tab of TABS) {
-      await p.goto(`${BASE}/#${tab}`); await p.waitForSelector(process.env.WAIT_SEL ?? 'main#main section, main#main [role=alert]', { timeout: 60000 }); await settle(p);
+      await p.goto(`${BASE}/#${tab}`); await p.waitForSelector(process.env.WAIT_SEL ?? 'main#main section, main#main details, main#main [role=alert]', { timeout: 60000 }); await settle(p);
       await p.waitForFunction(() => !document.querySelector('main [role=status] .animate-spin'), null, { timeout: 60000 }).catch(() => {});
       await check(p, `${theme} ${w}px ${tab}`);
       if (SHOTS && (w === 390 || w === 1440)) await p.screenshot({ path: `${SHOTS}/${PREFIX}-${tab}-${theme}-${w}.png`, fullPage: true });

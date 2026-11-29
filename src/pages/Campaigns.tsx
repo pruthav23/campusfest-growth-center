@@ -5,10 +5,10 @@ import { db, metrics, type CampaignMetric, type CampaignMetrics, type DailyRow }
 import { campaignColor, inr, lakh, num, pct, dmy, niceTicks } from '../lib/format';
 import { useApp, useLoad } from '../state';
 import { reducedMotion } from '../theme/theme';
-import { Button, Card, Dot, ErrorBox, Field, Input, Loading, Modal, Note, Select, SignalBadge, Td, Textarea, Th, cx, navKeys, itemProps } from '../components/ui';
+import { Button, Card, Disclosure, Dot, ErrorBox, Field, Input, Loading, Modal, Select, SignalBadge, Td, Textarea, Th, cx, navKeys, itemProps } from '../components/ui';
 import ChartFrame from '../components/ChartFrame';
 import DateField from '../components/DateField';
-import { Facts, Formulas, Section, Sources } from '../components/DetailCard';
+import { Facts, Fold, Formulas, Sources } from '../components/DetailCard';
 import { TaskForm } from './Tasks';
 
 type App = ReturnType<typeof useApp>;
@@ -32,9 +32,8 @@ export default function Campaigns() {
 
   return (
     <div className="space-y-5">
-      <Card title="Campaign performance" subtitle={`As of ${dmy(app.asOf)} · target ${inr(d.target_cost_per_visitor)} per visitor · select a campaign for its card`}
+      <Card title="Campaign performance" subtitle={`As of ${dmy(app.asOf)}. Target cost per visitor is ${inr(d.target_cost_per_visitor)} (budget ÷ visitor goal); ▲ means above target, ▼ below. ${pre ? `Before the event, visitors are expected: confirmed × ${pct(d.assumed_show_up_rate)} assumed show-up. ` : ''}Select a campaign to see every metric, formula and source.`}
             action={<Button size="sm" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />New campaign</Button>}>
-        {pre && <div className="mb-3"><Note>Before the event, visitors and cost per visitor are <b>expected</b> (confirmed × {pct(d.assumed_show_up_rate)} assumed show-up).</Note></div>}
         {/* < 640px: rows of campaign, share of spend, cost per visitor */}
         <ul className="divide-y divide-line sm:hidden" onKeyDown={navKeys} aria-label="Campaigns">
           {d.campaigns.map((c) => (
@@ -48,37 +47,23 @@ export default function Campaigns() {
         </ul>
         <table className="hidden w-full sm:table" onKeyDown={navKeys}>
           <thead className="border-y border-line bg-surface-2">
-            <tr><Th>Campaign</Th><Th>Signal</Th><Th right>Share of spend</Th><Th right className="hidden @4xl:table-cell">Spend</Th>
-                <Th right className="hidden @6xl:table-cell">Identified</Th><Th right className="hidden @2xl:table-cell">Registered</Th><Th right className="hidden @5xl:table-cell">Confirmed</Th>
-                <Th right>{pre ? 'Exp. visitors' : 'Visitors'}</Th><Th right className="hidden @xl:table-cell">Show-up</Th><Th right className="hidden @3xl:table-cell">₹ / reg.</Th>
-                <Th right>₹ / visitor</Th><Th right className="hidden @5xl:table-cell">Intent</Th><Th right className="hidden @5xl:table-cell">Cancel</Th></tr>
+            <tr><Th>Campaign</Th><Th>Signal</Th><Th right>Share of spend</Th><Th right>{pre ? 'Exp. visitors' : 'Visitors'}</Th><Th right>₹ / visitor</Th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {d.campaigns.map((c) => (
               <tr key={c.campaign_id} {...itemProps(() => open(c), `${c.campaign_name}, ${c.signal}. Open details`)} className="cursor-pointer hover:bg-hover">
-                <Td><div className="flex items-center gap-2"><Dot color={col(c)} /><div className="min-w-0"><p className="font-semibold">{c.campaign_name}</p><p className="text-xs text-muted">{c.owner_name ?? '–'} · {c.status}</p></div></div></Td>
+                <Td><div className="flex items-center gap-2"><Dot color={col(c)} /><span className="font-semibold">{c.campaign_name}</span></div></Td>
                 <Td><SignalBadge signal={c.signal} small /></Td>
                 <Td right>{pct(c.spend / total)}</Td>
-                <Td right className="hidden @4xl:table-cell">{lakh(c.spend)}</Td>
-                <Td right className="hidden @6xl:table-cell">{num(c.identified)}</Td>
-                <Td right className="hidden @2xl:table-cell">{num(c.registered)}</Td>
-                <Td right className="hidden @5xl:table-cell">{num(c.confirmed)}</Td>
                 <Td right>{num(c.expected_visitors)}</Td>
-                <Td right className={cx('hidden @xl:table-cell', c.show_up_rate !== null && c.show_up_rate < 0.7 && 'font-semibold text-bad-text')}>{c.show_up_rate !== null && c.show_up_rate < 0.7 ? '▼ ' : ''}{pct(c.show_up_rate)}</Td>
-                <Td right className="hidden @3xl:table-cell">{inr(c.cost_per_registration)}</Td>
-                <Td right className={cpvCls(c)}>{arrow(c)}{inr(c.cost_per_visitor)}<span className="block text-xs font-normal text-muted">{c.cpv_vs_target !== null ? `${c.cpv_vs_target}× target` : ''}</span></Td>
-                <Td right className={cx('hidden @5xl:table-cell', c.intent_rate !== null && c.intent_rate < 0.45 && 'text-bad-text')}>{pct(c.intent_rate)}</Td>
-                <Td right className={cx('hidden @5xl:table-cell', c.cancel_rate !== null && c.cancel_rate > 0.08 && 'text-bad-text')}>{pct(c.cancel_rate, 1)}</Td>
+                <Td right className={cpvCls(c)}>{arrow(c)}{inr(c.cost_per_visitor)}</Td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-muted">▲ above / ▼ below the target cost per visitor. Columns that don't fit move into each campaign's card.</p>
       </Card>
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Card title={`Cost per ${pre ? 'expected ' : ''}visitor`} subtitle="Lower is better. Dashed line = target (budget ÷ visitor goal)."><CpvChart cm={d} ids={ids} /></Card>
-        <Card title="Where the funnel leaks" subtitle="People lost at each step, by campaign"><LeakTable cm={d} ids={ids} /></Card>
-      </div>
+      <Card title={`Cost per ${pre ? 'expected ' : ''}visitor`} subtitle="Lower is better. The dashed line is the target (budget ÷ visitor goal)."><CpvChart cm={d} ids={ids} /></Card>
+      <Disclosure title="Where the funnel leaks, by campaign"><LeakTable cm={d} ids={ids} /></Disclosure>
       <NewCampaign open={creating} onClose={() => setCreating(false)} existing={ids} />
     </div>
   );
@@ -154,11 +139,12 @@ function CampaignDetail({ id }: { id: string }) {
     <div className="@container space-y-4">
       {c.issues.map((i) => <p key={i} className="rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn-text">◆ {i}</p>)}
       {c.strengths.map((i) => <p key={i} className="rounded-lg bg-good-soft px-3 py-2 text-sm text-good-text">▲ {i}</p>)}
-      <Facts items={[['Spend', lakh(c.spend)], ['Planned budget', lakh(c.budget_inr)], ['Identified', num(c.identified)], ['Registered', num(c.registered)], ['Confirmed', num(c.confirmed)],
+      <Facts items={[[pre ? 'Expected visitors' : 'Visitors', num(c.expected_visitors)], ['₹ / visitor', `${inr(c.cost_per_visitor)} (${c.cpv_vs_target ?? '–'}× target)`], ['Spend', lakh(c.spend)], ['Show-up', pct(c.show_up_rate)]]} />
+      <Fold title="All metrics"><Facts items={[['Spend', lakh(c.spend)], ['Planned budget', lakh(c.budget_inr)], ['Identified', num(c.identified)], ['Registered', num(c.registered)], ['Confirmed', num(c.confirmed)],
         ['Cancelled', num(c.cancelled)], [pre ? 'Expected visitors' : 'Visitors', num(c.expected_visitors)], ['Show-up', pct(c.show_up_rate)], ['₹ / registration', inr(c.cost_per_registration)],
         ['₹ / visitor', inr(c.cost_per_visitor)], ['Intent rate', pct(c.intent_rate)], ['Cancel rate', pct(c.cancel_rate, 1)], ['Gate failures', num(c.gate_failures)],
-        ['Regs / day (recent)', num(c.regs_per_day_recent, 1)], ['Impressions', num(c.impressions)], ['CTR', pct(c.ctr, 2)], ['Projected visitors', num(c.projected_visitors)], ['Projected spend', lakh(c.projected_spend)]]} />
-      <Section title="Formulas">
+        ['Regs / day (recent)', num(c.regs_per_day_recent, 1)], ['Impressions', num(c.impressions)], ['CTR', pct(c.ctr, 2)], ['Projected visitors', num(c.projected_visitors)], ['Projected spend', lakh(c.projected_spend)]]} /></Fold>
+      <Fold title="Formulas">
         <Formulas items={[
           { name: 'Cost per visitor', formula: `spend ${inr(c.spend)} ÷ ${pre ? 'expected' : 'verified'} visitors ${num(c.expected_visitors)}${pre ? ` (confirmed ${num(c.confirmed)} × ${pct(cm.data.assumed_show_up_rate)})` : ''}`, result: inr(c.cost_per_visitor) },
           { name: 'vs target', formula: `${inr(c.cost_per_visitor)} ÷ target ${inr(cm.data.target_cost_per_visitor)} (budget ÷ visitor goal)`, result: `${c.cpv_vs_target ?? '–'}×` },
@@ -166,9 +152,9 @@ function CampaignDetail({ id }: { id: string }) {
           { name: 'Intent rate', formula: `registrants with a brochure download or question ${num(c.intent_people)} ÷ registered ${num(c.registered)}`, result: pct(c.intent_rate) },
           { name: 'Saturation', formula: `recent ₹/registration ${inr(c.recent_cost_per_registration)} ÷ lifetime ${inr(c.cost_per_registration)}`, result: `${c.saturation_index ?? '–'}×` },
         ]} />
-      </Section>
-      <Section title="Sources"><Sources items={['daily_marketing (spend, impressions, clicks)', 'people.first_campaign_id (identified)', 'registrations + registration_history (status at the date)',
-        'checkins (admitted AND verified, distinct people)', 'interactions (brochure_download, event_question_submitted)', 'settings (thresholds, assumptions)']} /></Section>
+      </Fold>
+      <Fold title="Sources"><Sources items={['daily_marketing (spend, impressions, clicks)', 'people.first_campaign_id (identified)', 'registrations + registration_history (status at the date)',
+        'checkins (admitted AND verified, distinct people)', 'interactions (brochure_download, event_question_submitted)', 'settings (thresholds, assumptions)']} /></Fold>
       <Button size="sm" variant="ghost" onClick={() => app.openChat(`Diagnose ${c.campaign_name}: what is driving its performance, and should we scale, fix or stop it? Quantify the options.`)}><Sparkles className="h-4 w-4" />Ask the analyst</Button>
       <div role="tablist" aria-label="Campaign sections" className="flex flex-wrap gap-1 rounded-lg bg-surface-2 p-1">
         {(['trend', 'edit', 'spend', 'tasks'] as const).map((t) => (

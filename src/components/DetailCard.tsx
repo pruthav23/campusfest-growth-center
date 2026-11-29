@@ -96,3 +96,14 @@ export function Formulas({ items }: { items: { name: string; formula: string; re
 export function Sources({ items }: { items: string[] }) {
   return <ul className="list-disc space-y-1 pl-5 text-sm text-muted">{items.map((s) => <li key={s}>{s}</li>)}</ul>;
 }
+
+export function Fold({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="group rounded-lg ring-1 ring-line">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-bold uppercase tracking-wider text-brand-text [&::-webkit-details-marker]:hidden">
+        {title}<span aria-hidden className="text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
+      </summary>
+      <div className="px-3 pb-3">{children}</div>
+    </details>
+  );
+}

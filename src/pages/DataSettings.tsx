@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useRef, useState } from 'react';
 import { Upload, RotateCcw, Download, Plus, Trash2, Check } from 'lucide-react';
 import { db, importWorkbook, metrics, type Setting } from '../lib/api';
@@ -6,7 +7,12 @@ import { inr, lakh, num, dmy, dmyTime } from '../lib/format';
 import DateField from '../components/DateField';
 import { Section, Sources } from '../components/DetailCard';
 import { useApp, useLoad } from '../state';
-import { Button, Card, ErrorBox, Field, Input, Loading, Note, Td, Th, cx, navKeys, itemProps } from '../components/ui';
+import { Button, Disclosure, Info, ErrorBox, Field, Input, Loading, Note, Td, Th, cx, navKeys, itemProps } from '../components/ui';
+
+// Sections start collapsed; the short description shows once a section is opened.
+function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+  return <Disclosure title={title}>{subtitle && <p className="mb-3 text-sm text-muted">{subtitle}</p>}{children}</Disclosure>;
+}
 
 export default function DataSettings() {
   return (
@@ -84,7 +90,7 @@ function Settings() {
                   const dirty = draft[x.key] !== undefined;
                   return (
                     <li key={x.key} className="flex flex-wrap items-center justify-between gap-3 py-2">
-                      <div className="min-w-0"><p className="text-[0.875rem] font-medium">{x.label}</p><p className="text-xs text-muted">{x.description}</p></div>
+                      <div className="flex min-w-0 items-center gap-1"><p className="text-[0.875rem] font-medium">{x.label}</p><Info label={`About ${x.label}`}>{x.description}</Info></div>
                       <div className="flex shrink-0 items-center gap-1">
                         <Input className="!w-24 !py-1 text-right" value={dirty ? draft[x.key] : String(x.value)} onChange={(e) => setDraft({ ...draft, [x.key]: e.target.value })} />
                         <Button size="sm" variant={dirty ? 'primary' : 'ghost'} disabled={!dirty} onClick={() => save(x)} aria-label="Save"><Check className="h-3.5 w-3.5" /></Button>

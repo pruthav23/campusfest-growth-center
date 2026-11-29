@@ -55,7 +55,7 @@ function Shell() {
           <div className="flex min-w-0 items-center gap-2.5">
             <div aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand font-bold text-on-brand">CF</div>
             <div className="min-w-0"><p className="font-bold uppercase leading-tight tracking-wide">CampusFest <span className="text-brand-text">Growth Center</span></p>
-              <p className="text-xs text-muted">Attendee growth · {event?.event_name} · {dmy(String(event?.event_starts_at).slice(0, 10))}</p></div>
+              <p className="hidden text-xs text-muted sm:block">Attendee growth · {event?.event_name} · {dmy(String(event?.event_starts_at).slice(0, 10))}</p></div>
           </div>
           <nav aria-label="Sections" className="flex flex-wrap gap-1">
             {PAGES.map((p) => (
@@ -87,7 +87,7 @@ function AsOf({ start, end }: { start?: string; end?: string }) {
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-sm font-semibold text-ink-2" title="Every number shows the state at the end of this day (IST)">As of</span>
       <DateField label="As-of date" value={asOf} min={start} max={end} onChange={setAsOf} align="right" />
-      <Chips label="Date presets">{presets.map(([d, l]) => <Chip key={l} active={asOf === d} onClick={() => setAsOf(d)}>{l}</Chip>)}</Chips>
+      <div className="hidden sm:block"><Chips label="Date presets">{presets.map(([d, l]) => <Chip key={l} active={asOf === d} onClick={() => setAsOf(d)}>{l}</Chip>)}</Chips></div>
     </div>
   );
 }

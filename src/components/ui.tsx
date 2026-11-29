@@ -1,17 +1,51 @@
-import { useEffect, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes, type KeyboardEvent } from 'react';
-import { X, Loader2, AlertTriangle, Info } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes, type KeyboardEvent } from 'react';
+import { X, Loader2, AlertTriangle, Info as InfoIcon } from 'lucide-react';
 import { SIGNAL_META } from '../lib/format';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
+
+// Explanations on demand: an ⓘ button that opens a short popover (click, Enter/Space; Esc or outside click closes)
+export function Info({ children, label = 'More information' }: { children: ReactNode; label?: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId(); const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', off); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', off); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  return (
+    <span ref={ref} className="relative inline-flex align-middle">
+      <button type="button" aria-label={label} aria-expanded={open} aria-controls={id} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
+              className="grid min-h-11 min-w-11 place-items-center rounded-full text-muted hover:bg-hover hover:text-ink">
+        <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full ring-1 ring-current text-xs font-bold">i</span>
+      </button>
+      {open && <span id={id} role="note" className="absolute left-1/2 top-full z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-inverse p-3 text-left text-sm font-normal normal-case tracking-normal text-on-inverse shadow-xl">{children}</span>}
+    </span>
+  );
+}
+
+// Collapsible section: closed by default, so pages stay quiet until asked
+export function Disclosure({ title, children, open }: { title: ReactNode; children: ReactNode; open?: boolean }) {
+  return (
+    <details open={open} className="group rounded-xl bg-surface ring-1 ring-line">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-base font-bold uppercase tracking-wide text-ink sm:px-5 [&::-webkit-details-marker]:hidden">
+        {title}<span aria-hidden className="text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
+      </summary>
+      <div className="@container border-t border-line px-4 pb-5 pt-3 sm:px-5">{children}</div>
+    </details>
+  );
+}
 
 export function Card({ title, subtitle, action, children, className }: { title?: ReactNode; subtitle?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={cx('@container min-w-0 rounded-xl bg-surface ring-1 ring-line', className)}>
       {(title || action) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b-[3px] border-brand px-4 pt-4 pb-3 sm:px-5">
-          <div className="min-w-0">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-brand px-4 pt-2 pb-1 sm:px-5">
+          <div className="flex min-w-0 items-center gap-1">
             {title && <h2 className="text-base font-bold uppercase tracking-wide text-ink">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
+            {subtitle && <Info label={`About: ${typeof title === 'string' ? title : 'this section'}`}>{subtitle}</Info>}
           </div>
           {action && <div className="flex flex-wrap gap-2">{action}</div>}
         </header>
@@ -63,7 +97,7 @@ export function ErrorBox({ error }: { error: string }) {
 export function Note({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warn' }) {
   return (
     <div className={cx('flex items-start gap-2 rounded-lg p-3 text-sm', tone === 'info' ? 'bg-brand-soft text-ink' : 'bg-warn-soft text-warn-text')}>
-      {tone === 'info' ? <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-text" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}<div>{children}</div>
+      {tone === 'info' ? <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-text" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}<div>{children}</div>
     </div>
   );
 }

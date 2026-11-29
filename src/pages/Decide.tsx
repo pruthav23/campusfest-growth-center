@@ -22,7 +22,7 @@ export default function Decide() {
   const sum = (f: (c: CampaignMetric) => number) => d.campaigns.reduce((a, c) => a + f(c), 0);
   return (
     <div className="space-y-5">
-      <Card title="Scale, keep, fix or stop" subtitle={`Signals as of ${dmy(app.asOf)}. STOP above the stop multiple of target cost per visitor; FIX if a health check fails; SCALE at or below the scale multiple with no issues.`}
+      <Card title="Scale, keep, fix or stop" subtitle={`As of ${dmy(app.asOf)}. Each card shows cost per visitor and its multiple of the target. ▲ Scale: cheap and healthy, add budget. ● Keep: near target. ◆ Fix: a specific problem (low intent, cancellations, gate failures or saturation). ■ Stop: more than 2× the target. Select a campaign for the reasons; thresholds are editable in Data & settings.`}
             action={<Button size="sm" variant="ghost" onClick={() => app.openChat('Given the current signals, how should we reallocate the remaining budget? Simulate the best option and propose it.')}><Sparkles className="h-4 w-4" />Ask for a plan</Button>}>
         <div className="grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-4">
           {COLUMNS.map((k) => {
@@ -30,14 +30,11 @@ export default function Decide() {
             return (
               <section key={k.key} aria-label={k.key} className="min-w-0 rounded-xl bg-surface-2 p-3 ring-1 ring-line">
                 <div className="mb-2 flex items-center justify-between"><SignalBadge signal={k.key} /><span className="num text-xs text-muted">{list.length}</span></div>
-                <p className="mb-2 text-xs text-muted">{k.blurb}</p>
                 <ul className="space-y-2" onKeyDown={navKeys}>
                   {list.map((c) => (
                     <li key={c.campaign_id} {...itemProps(() => openCampaign(app, c, d), `${c.campaign_name}, ${k.key}. Open details`)} className="cursor-pointer rounded-lg bg-surface p-2.5 ring-1 ring-line hover:ring-brand">
                       <div className="flex items-center gap-2"><Dot color={col(c)} /><p className="text-sm font-semibold">{c.campaign_name}</p></div>
-                      <p className="mt-1 text-xs text-ink-2">{inr(c.cost_per_visitor)} per visitor ({c.cpv_basis}) · {c.cpv_vs_target ?? '–'}× target</p>
-                      {c.issues.map((i) => <p key={i} className="mt-1 text-xs leading-snug text-warn-text">◆ {i}</p>)}
-                      {c.signal === 'scale' && c.strengths.slice(1).map((i) => <p key={i} className="mt-1 text-xs leading-snug text-good-text">▲ {i}</p>)}
+                      <p className="num mt-1 text-sm text-ink-2">{inr(c.cost_per_visitor)} · {c.cpv_vs_target ?? '–'}×</p>
                     </li>
                   ))}
                   {!list.length && <li className="text-xs text-muted">None</li>}
@@ -49,24 +46,19 @@ export default function Decide() {
         {other.length > 0 && <p className="mt-3 text-xs text-muted">Not judged: {other.map((c) => `${c.campaign_name} (${c.signal.replace('_', ' ')})`).join(', ')}</p>}
       </Card>
       <div className="grid gap-5 xl:grid-cols-5">
-        <Card className="xl:col-span-3" title="Budget allocation" subtitle="All amounts in lakh. Planned vs spent vs projected at event start.">
+        <Card className="xl:col-span-3" title="Budget allocation" subtitle="Planned budget vs spend so far, in lakh. Per-campaign budgets are a simulated allocation (the dataset has only a total). Select a campaign for projected spend, or change budgets with the simulator.">
           <table className="w-full" onKeyDown={navKeys}>
-            <thead className="border-y border-line bg-surface-2"><tr><Th>Campaign</Th><Th right>Planned</Th><Th right>Spent</Th><Th right className="hidden @lg:table-cell">Used</Th><Th right className="hidden @2xl:table-cell">Projected</Th><Th className="hidden @3xl:table-cell">Signal</Th></tr></thead>
+            <thead className="border-y border-line bg-surface-2"><tr><Th>Campaign</Th><Th right>Planned</Th><Th right>Spent</Th></tr></thead>
             <tbody className="divide-y divide-line">
               {d.campaigns.map((c) => (
                 <tr key={c.campaign_id} {...itemProps(() => openCampaign(app, c, d), `${c.campaign_name} budget. Open details`)} className="cursor-pointer hover:bg-hover">
                   <Td><div className="flex items-center gap-2"><Dot color={col(c)} />{c.campaign_name}</div></Td>
                   <Td right>{lakh(c.budget_inr)}</Td><Td right>{lakh(c.spend)}</Td>
-                  <Td right className={cx('hidden @lg:table-cell', (c.budget_used_rate ?? 0) > 1 && 'font-semibold text-bad-text')}>{(c.budget_used_rate ?? 0) > 1 ? '▲ ' : ''}{pct(c.budget_used_rate)}</Td>
-                  <Td right className={cx('hidden @2xl:table-cell', c.budget_inr !== null && c.projected_spend > c.budget_inr && 'text-bad-text')}>{lakh(c.projected_spend)}</Td>
-                  <Td className="hidden @3xl:table-cell"><SignalBadge signal={c.signal} small /></Td>
                 </tr>
               ))}
-              <tr className="bg-surface-2 font-semibold"><Td>Total</Td><Td right>{lakh(sum((c) => Number(c.budget_inr ?? 0)))}</Td><Td right>{lakh(sum((c) => Number(c.spend)))}</Td>
-                <Td className="hidden @lg:table-cell" /><Td right className="hidden @2xl:table-cell">{lakh(sum((c) => Number(c.projected_spend)))}</Td><Td className="hidden @3xl:table-cell" /></tr>
+              <tr className="bg-surface-2 font-semibold"><Td>Total</Td><Td right>{lakh(sum((c) => Number(c.budget_inr ?? 0)))}</Td><Td right>{lakh(sum((c) => Number(c.spend)))}</Td></tr>
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-muted">Per-campaign budgets are a simulated allocation (the dataset has only a total budget). Change them in a campaign's card or with the simulator.</p>
         </Card>
         <Card className="xl:col-span-2" title="Reallocation simulator" subtitle="What happens to visitors if we move budget?"><Simulator campaigns={d.campaigns} cm={d} /></Card>
       </div>
@@ -119,9 +111,11 @@ function Simulator({ campaigns }: { campaigns: CampaignMetric[]; cm: CampaignMet
       {err && <Note tone="warn">{err}</Note>}
       {res && !res.error && (
         <div role="status" className="rounded-lg bg-brand-soft p-3 text-sm text-ink">
-          <p><b>{res.net_visitors >= 0 ? '▲' : '▼'} {signed(res.net_visitors)} visitors</b> net: −{num(res.from.visitors_lost)} from {res.from.campaign} ({inr(res.from.cost_per_visitor)} each), +{num(res.to.visitors_gained)} in {res.to.campaign} at {inr(res.to.marginal_cost_per_visitor)} each.</p>
-          <p className="mt-1 text-ink-2">Projected visitors {num(res.projected_visitors_before)} → <b>{num(res.projected_visitors_after)}</b> (goal {num(res.visitor_goal)}).</p>
-          <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs text-muted">{res.assumptions.map((x: string) => <li key={x}>{x}</li>)}</ul>
+          <p className="num text-2xl font-semibold">{res.net_visitors >= 0 ? '▲' : '▼'} {signed(res.net_visitors)} visitors</p>
+          <p className="mt-1 text-ink-2">Projected {num(res.projected_visitors_before)} → <b>{num(res.projected_visitors_after)}</b> (goal {num(res.visitor_goal)})</p>
+          <details className="mt-2 text-xs text-muted"><summary className="min-h-11 cursor-pointer content-center font-semibold text-brand-text">How is this calculated?</summary>
+            <p className="mb-1">−{num(res.from.visitors_lost)} from {res.from.campaign} ({inr(res.from.cost_per_visitor)} each), +{num(res.to.visitors_gained)} in {res.to.campaign} at {inr(res.to.marginal_cost_per_visitor)} each.</p>
+            <ul className="list-disc space-y-0.5 pl-4">{res.assumptions.map((x: string) => <li key={x}>{x}</li>)}</ul></details>
         </div>
       )}
       <Button variant="primary" className="w-full" disabled={!res || !!res?.error || from === to} onClick={apply}><Shuffle className="h-4 w-4" />Apply budget shift + create task</Button>

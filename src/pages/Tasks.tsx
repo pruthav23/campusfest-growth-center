@@ -38,7 +38,7 @@ export default function Tasks() {
 
   return (
     <div className="space-y-5">
-      <Card title="Execution board" subtitle={`"Today" is the selected date (${dmy(asOf)}): ${overdue} open task${overdue === 1 ? ' is' : 's are'} overdue.`}
+      <Card title="Execution board" subtitle={`"Today" is the selected date (${dmy(asOf)}), so ${overdue} open task${overdue === 1 ? ' is' : 's are'} overdue. Select a task for its description, the data behind it and edits.`}
             action={<><Button size="sm" variant="ghost" onClick={() => openChat('Review our open and overdue tasks against current campaign performance. What is missing or should be re-prioritised?')}><Sparkles className="h-4 w-4" />Review with AI</Button>
                       <Button size="sm" variant="primary" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />New task</Button></>}>
         <div className="flex flex-wrap items-end gap-3">
@@ -62,11 +62,10 @@ export default function Tasks() {
                     <div {...itemProps(() => open(t), `${t.title}. ${LABEL[t.status]}, due ${dmy(t.due_date)}${isOverdue(t) ? ', overdue' : ''}. Open details`)} className="cursor-pointer rounded">
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-sm font-semibold leading-snug">{t.title}</p>
-                        <span className={cx('shrink-0 rounded px-1.5 py-0.5 text-xs font-bold uppercase', t.priority === 'high' ? 'bg-bad-soft text-bad-text' : 'bg-surface-2 text-muted')}>{t.priority === 'high' ? '! ' : ''}{t.priority}</span>
+                        {t.priority === 'high' && <span className="shrink-0 rounded bg-bad-soft px-1.5 py-0.5 text-xs font-bold uppercase text-bad-text">! high</span>}
                       </div>
-                      {t.description && <p className="mt-1 line-clamp-2 text-xs text-muted">{t.description}</p>}
                       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                        <span>{t.owner_name ?? 'Unassigned'}</span><span aria-hidden>·</span><span>{cname(t.campaign_id)}</span>
+                        <span>{t.owner_name ?? 'Unassigned'}</span>
                         <span className={cx('inline-flex items-center gap-0.5', isOverdue(t) && 'font-bold text-bad-text')}><CalendarClock className="h-3 w-3" aria-hidden />{dmy(t.due_date)}{isOverdue(t) ? ' ▼ overdue' : ''}</span>
                         {t.created_by === 'ai' && <span className="rounded bg-brand-soft px-1 text-brand-text">✦ AI</span>}
                       </div>
