@@ -42,3 +42,10 @@ button, a, input, select, textarea, [role="button"] { touch-action: manipulation
 .md th, .md td { border: 1px solid var(--line); padding: 3px 6px; text-align: left; }
 .md code { font-family: var(--font-mono); font-size: 0.8em; background: var(--surface-2); padding: 0 3px; border-radius: 3px; }
 .md a { color: var(--brand-text); text-decoration: underline; }
+/* Chat answers: one typeface for letters and digits (no mono digits mid-sentence), roomier rhythm, quiet source line. */
+.chat-md { font-family: "Anek Latin Variable", "Anek Latin", system-ui, sans-serif; font-size: 0.95rem; line-height: 1.55; font-variant-numeric: lining-nums; }
+.chat-md.md > * + * { margin-top: 0.7rem; }
+.chat-md li + li { margin-top: 0.35rem; }
+.chat-md strong { font-weight: 600; }
+.chat-md h1, .chat-md h2, .chat-md h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.chat-md p:last-child > em:only-child { font-size: 0.78rem; }

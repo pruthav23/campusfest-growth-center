@@ -107,8 +107,8 @@ export default function Chat() {
             <p key={i} className="text-center text-[0.75rem] text-muted">{m.content}</p>
           ) : (
             <div key={i} className={cx('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-              <div className={cx('max-w-[92%] rounded-2xl px-3.5 py-2.5 text-[0.875rem] leading-relaxed', m.role === 'user' ? 'bg-brand text-on-brand' : m.error ? 'bg-bad-soft text-bad-text' : 'bg-surface-2 text-ink')}>
-                {m.role === 'user' ? <p className="whitespace-pre-wrap">{m.content}</p> : <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>}
+              <div className={cx(m.role === 'user' ? 'max-w-[92%] rounded-2xl px-3.5 py-2.5 text-[0.95rem] leading-relaxed' : 'w-full overflow-hidden rounded-2xl', m.role === 'user' ? 'bg-brand text-on-brand' : m.error ? 'bg-bad-soft px-3.5 py-2.5 text-bad-text' : 'bg-surface-2 text-ink')}>
+                {m.role === 'user' ? <p className="whitespace-pre-wrap">{m.content}</p> : (m.error ? <div className="md chat-md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div> : <Answer text={m.content} />)}
                 {m.proposals?.map((p) => <ProposalCard key={p.id} p={p} onDecide={(ok) => decide(i, p.id, ok)} />)}
                 {m.trace && m.trace.length > 0 && <Trace trace={m.trace} model={m.model} asOf={m.asOf} />}
               </div>
@@ -182,5 +182,25 @@ function Trace({ trace, model, asOf }: { trace: any[]; model?: string; asOf?: st
         </ul>
       )}
     </div>
+  );
+}
+
+// Display tidy-up only: whole rupees, whole percentages from 10% up.
+const tidy = (t: string) => t
+  .replace(/₹(\d[\d,]*\.\d+)(?!\d|\s?(?:L\b|lakh|cr|k\b))/g, (_, a) => '₹' + Math.round(Number(a.replace(/,/g, ''))).toLocaleString('en-IN'))
+  .replace(/(?<![\d.])(\d{2,}\.\d+)%/g, (_, a) => `${Math.round(Number(a))}%`)
+  .replace(/^(?:\*\*)?Next step:(?:\*\*)?/gim, '**Next step:**');
+
+// First plain paragraph = the answer, shown as the yellow takeaway; the rest is supporting detail.
+function Answer({ text }: { text: string }) {
+  const t = tidy(text);
+  const [first, ...rest] = t.split(/\n\s*\n/);
+  const lead = first && !/^\s*([|#>]|[-*+]\s|\d+\.\s)/.test(first) && first.length < 320;
+  const body = lead ? rest.join('\n\n') : t;
+  return (
+    <>
+      {lead && <div className="flex items-start gap-2 bg-callout px-3.5 py-2.5 font-semibold leading-snug text-on-callout chat-md"><span aria-hidden>→</span><div><span className="sr-only">Answer: </span>{first.replace(/\*\*/g, '')}</div></div>}
+      {body.trim() && <div className="md chat-md px-3.5 py-3"><ReactMarkdown remarkPlugins={[remarkGfm]}>{body}</ReactMarkdown></div>}
+    </>
   );
 }
