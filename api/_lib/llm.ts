@@ -20,7 +20,7 @@ export class LlmError extends Error { constructor(msg: string, public status = 5
 // ------------------------------------------------------------------ Gemini
 function geminiSession(env: LlmEnv, system: string, history: ChatMsg[], tools: ToolDecl[]): LlmSession {
   if (!env.geminiKey) throw new LlmError('GEMINI_API_KEY is not set on the server.', 500);
-  const candidates = [env.geminiModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter((m, i, a) => m && a.indexOf(m) === i) as string[];
+  const candidates = [env.geminiModel, 'gemini-3.5-flash-lite', 'gemini-3.5-flash'].filter((m, i, a) => m && a.indexOf(m) === i) as string[];
   let modelIdx = 0;
   const contents: any[] = history.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
   const session: LlmSession = {
@@ -44,6 +44,9 @@ function geminiSession(env: LlmEnv, system: string, history: ChatMsg[], tools: T
         if (!res.ok) {
           const msg = body?.error?.message ?? res.statusText;
           // model unavailable for this key -> try the next one
+          // retired model: follow Google's suggested replacement if the error names one, else try the next candidate
+          const suggested = msg.match(/use (?:models\/)?(gemini-[\w.-]+)/i)?.[1];
+          if (suggested && !candidates.includes(suggested)) candidates.splice(modelIdx + 1, 0, suggested);
           if ((res.status === 404 || (res.status === 400 && /model/i.test(msg))) && modelIdx < candidates.length - 1) { modelIdx++; continue; }
           if (res.status === 429) throw new LlmError(`Gemini rate limit reached (${model}). Wait a minute and retry. ${msg}`, 429);
           throw new LlmError(`Gemini error ${res.status} (${model}): ${msg}`, res.status);

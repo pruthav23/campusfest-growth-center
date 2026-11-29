@@ -93,7 +93,7 @@ async function main() {
   // ---------- Gemini wire format (mocked fetch) ----------
   const calls: any[] = [];
   const replies = [
-    { status: 404, body: { error: { message: 'models/gemini-x is not found' } } },
+    { status: 404, body: { error: { message: 'This model models/gemini-x is no longer available to new users. Please update your code to use models/gemini-9-test for the latest features.' } } },
     { status: 200, body: { candidates: [{ content: { role: 'model', parts: [{ functionCall: { name: 'get_overview', args: { as_of: '2025-03-15' } }, thoughtSignature: 'sig123' }] }, finishReason: 'STOP' }] } },
     { status: 200, body: { candidates: [{ content: { role: 'model', parts: [{ text: 'As of 15 Mar, 1,562 people registered.' }] }, finishReason: 'STOP' }] } },
   ];
@@ -104,12 +104,12 @@ async function main() {
   };
   const g = await runAgent({ messages: [{ role: 'user', content: 'How many registered by 15 March?' }], asOf: '2025-04-20', db,
                              env: { provider: 'gemini', geminiKey: 'k', geminiModel: 'gemini-x' } });
-  check('gemini fallback model', calls[0].url.includes('gemini-x') && calls[1].url.includes('gemini-2.5-flash:'), calls.map((c) => c.url));
+  check('gemini follows the suggested replacement model', calls[0].url.includes('gemini-x') && calls[1].url.includes('gemini-9-test:'), calls.map((c) => c.url));
   check('gemini request shape', calls[1].body.systemInstruction.parts[0].text.includes('Growth Analyst') && calls[1].body.tools[0].functionDeclarations.length === TOOL_DECLS.length && calls[1].headers['x-goog-api-key'] === 'k');
   const fr = calls[2].body.contents.at(-1).parts[0].functionResponse;
   check('gemini function response', fr.name === 'get_overview' && fr.response.result.actuals.registered_people === 1562, fr?.response?.result?.actuals);
   check('gemini keeps thought signature', calls[2].body.contents.at(-2).parts[0].thoughtSignature === 'sig123');
-  check('gemini final text', g.reply.includes('1,562') && g.model === 'gemini-2.5-flash', g);
+  check('gemini final text', g.reply.includes('1,562') && g.model === 'gemini-9-test', g);
 
   // ---------- OpenAI-compatible wire format ----------
   const oCalls: any[] = [];

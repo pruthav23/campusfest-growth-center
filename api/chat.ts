@@ -10,7 +10,7 @@ export function envFromProcess() {
     supabaseKey: (e.SUPABASE_PUBLISHABLE_KEY ?? e.SUPABASE_ANON_KEY ?? e.VITE_SUPABASE_ANON_KEY ?? '').trim(),
     llm: {
       provider: e.LLM_PROVIDER ?? 'gemini',
-      geminiKey: e.GEMINI_API_KEY, geminiModel: e.GEMINI_MODEL ?? 'gemini-2.5-flash',
+      geminiKey: e.GEMINI_API_KEY, geminiModel: e.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       openaiKey: e.OPENAI_API_KEY, openaiBaseUrl: e.OPENAI_BASE_URL, openaiModel: e.OPENAI_MODEL,
     },
   };

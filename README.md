@@ -162,7 +162,7 @@ All thresholds and assumptions are editable under Data & settings and recalculat
 - **Evidence:** every answer shows an expandable list of the data calls it made.
 - **Follow-ups:** conversation history is sent each turn, and confirmations are added to it.
 
-**Model:** Gemini through the free API (`GEMINI_MODEL`, default `gemini-2.5-flash`). If a model isn't available to the key, it falls back automatically to `gemini-2.5-flash`, then `gemini-2.5-flash-lite`. Any OpenAI-compatible provider also works (`LLM_PROVIDER=openai`, for example Groq).
+**Model:** Gemini through the free API (`GEMINI_MODEL`, default `gemini-3.5-flash-lite`). If a model is retired or unavailable, it follows the replacement named in Google's error, then falls back to `gemini-3.5-flash`. Any OpenAI-compatible provider also works (`LLM_PROVIDER=openai`, for example Groq).
 
 **Demo workflow (insight → action):**
 1. "Why are we short of the visitor goal, and which campaigns are responsible?"
