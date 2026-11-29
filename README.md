@@ -184,7 +184,12 @@ All thresholds and assumptions are editable under Data & settings and recalculat
    npm run dev                  # http://localhost:5173, which also serves /api/chat
    ```
    On first open, click **Load the original dataset**. The workbook is bundled in `public/data/`. It is cleaned, loaded, and saved as the "Reset" original.
-4. **Deploy on Vercel.** Push the repo to GitHub, then go to vercel.com → **Add New Project** → import the repo. The framework preset is Vite. Add these environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `GEMINI_API_KEY` and, optionally, `GEMINI_MODEL`. Deploy, open the URL and load the dataset once. `/api/chat` is a Vercel serverless function, so the Gemini key never reaches the browser.
+4. **Deploy on Vercel.** Push the repo to GitHub, then go to vercel.com → **Add New Project** → import the repo (framework: Vite). Do **not** add Vercel's Supabase integration. Add these environment variables:
+   - `SUPABASE_URL` = `https://<project-id>.supabase.co` (a `/rest/v1` ending is stripped automatically)
+   - `SUPABASE_PUBLISHABLE_KEY` = the `sb_publishable_…` key (never the secret key; `/api/config` refuses to serve one)
+   - `GEMINI_API_KEY` and, optionally, `GEMINI_MODEL`
+
+   Deploy, open the URL and load the dataset once. The browser gets the URL and publishable key from `/api/config` at runtime, so no `VITE_` variables are needed. The Gemini key stays on the server.
 5. **Tests.** Run `npm test`. It loads the real workbook into an in-process Postgres (PGlite), runs the schema, and checks every metric against independently computed Python numbers. It covers as-of snapshots with no leakage, edits flowing through to metrics, the audit log, reset, and the SQL guard. It also tests every AI tool, the agent loop with a scripted model, and the Gemini and OpenAI request formats with a mocked network.
 
 **First live check after deploying:** ask the five demo questions above. Confirm one task and one budget shift. Edit a campaign's spend in its Spend log and ask the analyst about it. Then use **Reset to original**.

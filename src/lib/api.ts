@@ -2,10 +2,22 @@
 import { createClient } from '@supabase/supabase-js';
 import { parseWorkbook, LOAD_ORDER, SPECS, type ParseResult } from './importer';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-export const configured = Boolean(url && key);
-export const sb = createClient(url ?? 'http://localhost', key ?? 'missing', { auth: { persistSession: false } });
+// Settings come from VITE_ build variables (local dev) or, on Vercel, from /api/config at runtime,
+// so the deployed site needs no public-prefixed variables. URL is normalised (no /rest/v1, no trailing slash).
+const clean = (u?: string) => (u ?? '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+export let sb = createClient('http://localhost', 'missing', { auth: { persistSession: false } });
+export let configured = false;
+export async function initConfig(): Promise<boolean> {
+  let url = clean(import.meta.env.VITE_SUPABASE_URL as string | undefined);
+  let key = ((import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? '').trim();
+  if (!url || !key) {
+    try { const r = await fetch('/api/config'); if (r.ok) { const j = await r.json(); url = clean(j.url); key = (j.key ?? '').trim(); } } catch { /* no server config */ }
+  }
+  if (!url || !key) return false;
+  sb = createClient(url, key, { auth: { persistSession: false } });
+  configured = true;
+  return true;
+}
 
 async function rpc<T = any>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await sb.rpc(fn, args);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LayoutDashboard, Megaphone, Scale, ListChecks, Database, Loader2, Moon, Sun } from 'lucide-react';
-import { configured, db, importWorkbook } from './lib/api';
+import { initConfig, db, importWorkbook } from './lib/api';
 import { dmy } from './lib/format';
 import { AppProvider, useApp } from './state';
 import { Button, Chip, Chips, ErrorBox, cx } from './components/ui';
@@ -22,7 +22,7 @@ export default function App() { return <AppProvider><Shell /></AppProvider>; }
 
 function Shell() {
   const { toasts, theme, toggleTheme, closeDetail } = useApp();
-  const [status, setStatus] = useState<'checking' | 'empty' | 'ready' | 'error'>('checking');
+  const [status, setStatus] = useState<'checking' | 'empty' | 'ready' | 'error' | 'unconfigured'>('checking');
   const [event, setEvent] = useState<any>(null);
   const [err, setErr] = useState('');
   const [page, setPage] = useState(() => location.hash.slice(1) || 'overview');
@@ -37,11 +37,11 @@ function Shell() {
   const check = async () => {
     try { const e = await db.event(); setEvent(e); setStatus(e ? 'ready' : 'empty'); } catch (e: any) { setErr(e.message); setStatus('error'); }
   };
-  useEffect(() => { if (configured) check(); }, []);
+  useEffect(() => { initConfig().then((ok) => (ok ? check() : setStatus('unconfigured'))); }, []);
   const toggle = <button onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title="Toggle dark mode"
                          className="grid min-h-11 min-w-11 place-items-center rounded-lg ring-1 ring-line-strong hover:bg-hover">{theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>;
 
-  if (!configured) return <Center>Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> (see <code>.env.example</code>), then reload.</Center>;
+  if (status === 'unconfigured') return <Center>Set <code>SUPABASE_URL</code> and <code>SUPABASE_PUBLISHABLE_KEY</code> in Vercel (or <code>VITE_SUPABASE_URL</code> / <code>VITE_SUPABASE_ANON_KEY</code> in <code>.env.local</code>), then redeploy or reload.</Center>;
   if (status === 'checking') return <Center><Loader2 className="inline h-4 w-4 animate-spin motion-reduce:animate-none" /> Connecting…</Center>;
   if (status === 'error') return <Center><ErrorBox error={`Could not reach the database: ${err}. Did you run supabase/schema.sql?`} /></Center>;
   if (status === 'empty') return <FirstRun onDone={check} />;

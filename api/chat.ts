@@ -6,8 +6,8 @@ import { LlmError } from './_lib/llm.js';
 export function envFromProcess() {
   const e = process.env;
   return {
-    supabaseUrl: e.SUPABASE_URL ?? e.VITE_SUPABASE_URL ?? '',
-    supabaseKey: e.SUPABASE_SERVICE_ROLE_KEY ?? e.SUPABASE_ANON_KEY ?? e.VITE_SUPABASE_ANON_KEY ?? '',
+    supabaseUrl: (e.SUPABASE_URL ?? e.VITE_SUPABASE_URL ?? '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, ''),
+    supabaseKey: (e.SUPABASE_PUBLISHABLE_KEY ?? e.SUPABASE_ANON_KEY ?? e.VITE_SUPABASE_ANON_KEY ?? '').trim(),
     llm: {
       provider: e.LLM_PROVIDER ?? 'gemini',
       geminiKey: e.GEMINI_API_KEY, geminiModel: e.GEMINI_MODEL ?? 'gemini-2.5-flash',
