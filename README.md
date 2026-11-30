@@ -2,12 +2,20 @@
 
 Prutha Vinay
 
-A working command center for growing **verified festival attendance**: an analytics dashboard, a campaign and task manager, and an embedded AI Growth Analyst. They all read the same live database through the same metric functions.
-
-- **Strategy (3 slides):** `slides/strategy.pdf` (source: `slides/slides.html`)
 - **Live app:** https://campusfest-growth-center.vercel.app
+- **Strategy (3 slides):** `slides/strategy.pdf` (source: `slides/slides.html`)
 - **Target model:** `analysis/model.py` (reproduces every number on the slides from the RISA dataset)
 - **Data findings:** `analysis/findings.md`
+
+## In 30 seconds
+
+In 2025 CampusFest wanted **2,200 people through the gate and got 2,050**, at ₹134 a visitor. Sign-ups were not the problem. Two things were:
+- **575 people confirmed and never came.**
+- **Most of the money went to paid ads and influencers**, where a visitor cost ₹274–337, against ₹69–97 through referrals, college societies and hostel groups.
+
+**The 2026 plan** keeps the same ₹3 lakh. It moves money to the cheap channels, cuts no-shows and fixes the entry gate: **about 2,600 visitors** (up to 3,000 if things go well) at ₹116 each.
+
+**This app** is how the team runs that plan every week. It shows where we stand, says which campaigns to do more of, change or stop, and turns that into tasks with owners and dates. An AI analyst answers questions from the same data.
 
 **Five-minute tour for reviewers** (on the live app; nothing to install):
 1. **Overview → Brief me.** Four lines for the weekly meeting, each one click from becoming a task. Every card ends in a yellow line saying what it means.
@@ -16,6 +24,15 @@ A working command center for growing **verified festival attendance**: an analyt
 4. **Ask the analyst** any suggested question. It answers from the same database, shows the data calls it made, and turns a recommendation into a task or budget move you confirm.
 5. **Data & settings → Reset to original** puts everything back after you've tried edits.
 
+**Words used here**
+- **Verified visitor:** someone from outside who was let in and verified at the gate. This is the number we grow; a person who came on both days counts once.
+- **Confirmed:** registered and confirmed their place. **Show-up** is the share of confirmed people who came; a **no-show** confirmed but didn't come.
+- **Engaged** (called *intent* in the data and the app): downloaded the brochure or asked a question.
+- **Stuck at the gate** (*gate failure*): a confirmed person who was denied or left pending at check-in and never admitted.
+- **Cost per visitor:** money spent ÷ verified visitors. The most we can afford is budget ÷ goal = ₹136.
+- **Sign-up cost rising** (*saturation*): a campaign's recent cost per sign-up ÷ its usual cost. Above 1.8× means the ads keep reaching the same people.
+- **Expected vs actual:** before the event, visitors are estimated as confirmed people × the usual show-up rate.
+
 ---
 
 ## 1. What the product does
@@ -23,7 +40,7 @@ A working command center for growing **verified festival attendance**: an analyt
 | Need from the brief | Where it lives |
 |---|---|
 | **Measure:** full funnel, campaign KPIs, targets vs actuals, conversion rates, budgets, projections | **Overview** (KPI tiles vs goals with projections, people funnel, cumulative progress vs goals, spend vs budget) and **Campaigns** (per-campaign funnel and unit economics) |
-| **Diagnose:** what works, what doesn't, bottlenecks, drivers | Campaign table (show-up, intent, cancellations, ₹/registration, ₹/visitor vs target), leaks by campaign, gate failures, weekly trend per campaign, "largest leak" callout |
+| **Diagnose:** what works, what doesn't, bottlenecks, drivers | Campaign table (show-up, engagement, cancellations, ₹ per sign-up, ₹ per visitor vs the limit), leaks by campaign, gate failures, weekly trend per campaign, "largest leak" callout |
 | **Decide:** prioritise, allocate, scale / change / stop | **Decide** page: rules-based Scale / Keep / Fix / Stop board with reasons, budget allocation vs spend vs projection, reallocation simulator |
 | **Execute:** campaigns, tasks, owners, deadlines; edits update analytics | **Tasks** board (owners, due dates, overdue against the selected date, AI-created badge). Campaign edits (status, budget, owner), daily spend log, new campaigns, target versions, editable thresholds, team. Every edit is audit-logged and recalculates everything. |
 | **AI analyst and copilot** | **Ask the Growth Analyst** drawer on every page (details in section 4) |
@@ -66,13 +83,13 @@ A working command center for growing **verified festival attendance**: an analyt
 | **Total** (+125 walk-ins) | **₹2,74,000** | **2,800** | **2,500** | **2,050** | **77%** | **₹134** |
 
 Key findings:
-1. **Two leaks of similar size:** 700 identified people never registered, and 575 confirmed people did not attend. Paid Social and Creators caused about 60% of each.
-2. **Paid Social saturated in March.** Through 2 March, ₹52.8k bought 479 registrations (₹110 each). After that, ₹40.2k bought 201 (₹200 each).
-3. **Group channels ramp late.** College Partnerships went from 0–28 registrations a week in February to 64–97 a week in the final 4 weeks.
-4. **Gate failure.** All 60 confirmed people who were denied or stuck as pending, and never admitted, came through Campus Ambassadors.
-5. **Email opens do not predict attendance.** Openers and non-openers both showed up at 77%. Channel-level intent (brochure download or question) does: 26% intent goes with 59% show-up, and 84% intent goes with 92%.
-6. **Waitlisting is not a capacity signal.** It began on 31 Jan, when only 55 people were confirmed.
-7. **Back-test.** As of 15 March, the app's rules flag Creators STOP and Paid Social FIX. ₹42,100 more was then spent on those two, producing 150 visitors (₹281 each).
+1. **Two leaks of similar size.** 700 people we could identify never signed up, and 575 people who confirmed never came. Paid Social and Creators account for about 60% of each.
+2. **Paid ads ran out of new people in March.** Up to 2 March, ₹52.8k bought 479 sign-ups (₹110 each). After that, ₹40.2k bought only 201 (₹200 each).
+3. **Group channels start slow.** College Partnerships brought 0–28 sign-ups a week in February and 64–97 a week in the last 4 weeks.
+4. **Problems at the gate.** All 60 confirmed people who were turned away or left pending, and never let in, came through Campus Ambassadors.
+5. **Opening an email doesn't predict who comes.** People who opened and people who didn't both turned up at 77%. Engagement does: channels where 26% engaged had 59% show-up; where 84% engaged, 92%.
+6. **The waitlist did not mean the venue was full.** It started on 31 Jan, when only 55 people were confirmed.
+7. **Back-test.** Had the app's rules been running, by 15 March they would have said *stop* Creators and *fix* Paid Social. ₹42,100 more was spent on those two after that, for 150 visitors (₹281 each).
 
 ### 2.3 City choice: Bengaluru (sourced facts)
 - Bengaluru Urban has **1,106 colleges**, the most of any district in India (Jaipur 703, Hyderabad 491, Pune 475). Source: AISHE 2021-22 via [PTI / Careers360](https://news.careers360.com/up-has-highest-number-of-colleges-in-country-followed-maharashtra-karnataka-aishe-report).
@@ -81,13 +98,17 @@ Key findings:
 
 Why this matters: students are spread across many small colleges, so **societies, peer groups and referrals reach them better than mass media**. That is exactly what the 2025 channel data rewards.
 
+**Why not Delhi?** It is the strongest alternative, but it has about **8 colleges per lakh people aged 18–23** ([Higher Education Profile 2019-20](https://educationforallinindia.com/wp-content/uploads/2023/10/Higher-Education-Profile-2019-20-Ministry-of-Education.pdf), Ministry of Education), and its colleges are big: about **1,500 students each** in AISHE 2016-17 ([Frontline](https://www.pressreader.com/india/frontline/20180608/281565176429733)). Fewer, bigger colleges each run their own fest, which suits society squads less, and an event pulling from Noida, Gurugram and Ghaziabad risks more no-shows. A university-wide partnership in Delhi would change this call.
+
 ---
 
 ## 3. Target model and calculations (`analysis/model.py`)
 
 **Goal metric:** distinct external people admitted and verified at the gate.
 
-**Method.** Each channel keeps its own 2025 cost per confirmed registrant and show-up rate (sourced). For each channel:
+**In short:** each channel keeps the cost and show-up rate it had in 2025. Extra money is assumed to buy people at 1.5× the 2025 cost, because growing a channel gets harder. Money taken away loses people at the average cost. Then we add the effect of fewer no-shows, the gate fix and walk-ins.
+
+**The exact method,** for each channel:
 - If the 2026 budget B is above 2025 spend S, then `confirmed = C₂₀₂₅ + (B − S) / (cost_per_confirmed × sat)`. Extra money buys people at `sat` times the 2025 cost, to allow for diminishing returns.
 - If B < S, then `confirmed = C₂₀₂₅ × B / S`. Cuts lose people at the average cost, which is conservative because the cut removes the least efficient spend.
 - Show-up with the show-up programme: `1 − (1 − r₂₀₂₅) × (1 − noshow_cut)`.
@@ -110,9 +131,9 @@ Why this matters: students are spread across many small colleges, so **societies
 
 | Assumption | Base | Stretch | Sensitivity (base visitors) |
 |---|---|---|---|
-| `sat`: marginal cost multiple when scaling | 1.5× | 1.25× | 2.0× → 2,407 · 1.2× → 2,787 |
-| `noshow_cut`: relative cut in no-shows | 20% | 35% | 0% → 2,509 · 35% → 2,663 |
-| `gate_recovery`: share of the 60 gate failures recovered | 75% | 100% | 0% → 2,550 · 100% → 2,613 |
+| `sat`: how much more an extra visitor costs when a channel grows | 1.5× | 1.25× | 2.0× → 2,407 · 1.2× → 2,787 |
+| `noshow_cut`: share of no-shows we prevent | 20% | 35% | 0% → 2,509 · 35% → 2,663 |
+| `gate_recovery`: share of the 60 people stuck at the gate we get in | 75% | 100% | 0% → 2,550 · 100% → 2,613 |
 | Walk-ins | 125 (2025 actual) | 175 | 80 → 2,552 · 175 → 2,647 |
 | Reserve (₹10k) | held | to college societies | – |
 
@@ -127,7 +148,7 @@ Why this matters: students are spread across many small colleges, so **societies
 | **Verified visitors** | **2,050** | **2,597** | **2,986** |
 | Cost per visitor | ₹134 | ₹116 | ₹100 |
 
-**Bridge to base:** 2,050, then +412 from reallocation (net of −328 from the paid and creator cuts), +88 from the show-up programme, +47 from the gate fix, giving 2,597.
+**Bridge to base:** start at 2,050. Moving money adds +412 (cutting ads and influencers loses 328 visitors, but the money brings more through societies and referrals). The show-up programme adds +88 and the gate fix +47, giving 2,597.
 
 **Capacity check:** 2025 peak gate load was 400 admissions in the 18:00 hour on Day 1. Scaled to the stretch case that is ~580 an hour, so we plan 6 scanner lanes plus a manual desk.
 
@@ -135,12 +156,12 @@ Why this matters: students are spread across many small colleges, so **societies
 - Partner-college society members: 60 colleges × 433 ≈ 26,000.
 - Referral network: 3,000 registrants × 3 friends ≈ 9,000.
 - Hostel and community groups: 100 groups × 100 ≈ 10,000.
-- Warm intent pool: 2025 had 24,645 landing sessions.
+- People who already showed interest: 2025 had 24,645 visits to the landing page.
 - The stretch case needs ~4,100 identified people, about 0.9% of ~4.8 lakh Bengaluru Urban students (1,106 × 433).
 
 ## 4. Prioritisation framework (Slide 2)
 
-**Score = incremental visitors (model, base) × confidence.** Confidence reflects the strength of the 2025 evidence: High 0.9, Med-high 0.75, Medium 0.6. Ties are broken by visitors per ₹1,000, time to first signal and dependencies.
+**Score = extra visitors (from the model, base case) × how sure we are.** How sure we are depends on how strong the 2025 evidence is: high 0.9, medium-high 0.75, medium 0.6. Ties go to the bet with more visitors per ₹1,000, then the one that shows results sooner, then the one that depends on less.
 
 | # | Bet | +Visitors | per ₹1k | Confidence | Score |
 |---|---|---|---|---|---|
@@ -154,11 +175,11 @@ Deprioritised or rejected (reasons on the slide): ambassador expansion (held fla
 
 ## 5. Experimentation and decision rules (Slide 3, built into the app)
 
-- Target cost per visitor = budget ÷ visitor goal (₹136 in 2025).
-- **STOP:** cost per visitor more than 2× target.
-- **FIX:** intent below 45%, cancellations above 8%, gate failures above 5% of confirmed, recent ₹/registration more than 1.8× lifetime (saturation), or actual show-up below 70%.
-- **SCALE:** at or below 0.75× target with no issues.
-- **LEARNING:** fewer than 30 registrations.
+- The most we can pay per visitor = budget ÷ visitor goal (₹136 in 2025).
+- **STOP:** a visitor costs more than 2× that.
+- **FIX:** under 45% engage, over 8% cancel, over 5% of confirmed get stuck at the gate, a sign-up now costs over 1.8× the campaign's usual, or under 70% of confirmed people actually came.
+- **SCALE (do more):** a visitor costs 0.75× the limit or less, with no problems.
+- **LEARNING:** fewer than 30 sign-ups, so too early to judge.
 
 All thresholds and assumptions are editable under Data & settings and recalculate instantly. Per-bet thresholds for scale, change and stop are on Slide 3.
 
@@ -177,7 +198,8 @@ All thresholds and assumptions are editable under Data & settings and recalculat
 | `calculate` | Exact arithmetic with a safe parser (no `eval`) |
 | `propose_create_task`, `propose_update_task`, `propose_update_campaign`, `propose_budget_shift` | **Never write.** They return a proposal card. Nothing changes until the user clicks **Confirm**, and the confirmation is fed back into the conversation. |
 
-- **Honesty rules** in the system prompt: label expected vs actual; name assumptions; say plainly when the data can't answer (college, demographics, revenue, capacity, cancellation reasons, incremental lift) and what data would be needed; note small samples.
+- **Honesty rules** in the system prompt: label expected vs actual; name assumptions; say plainly when the data can't answer (college, demographics, revenue, capacity, cancellation reasons, how many visitors a campaign truly added) and what data would be needed; note small samples.
+- **Readable answers:** a fixed short shape: the answer in one sentence (shown as the yellow line), up to 4 one-line points, a next step and the source. Rupees and percentages are rounded for display.
 - **Evidence:** every answer shows an expandable list of the data calls it made.
 - **Follow-ups:** conversation history is sent each turn, and confirmations are added to it.
 
@@ -226,13 +248,13 @@ All thresholds and assumptions are editable under Data & settings and recalculat
 - **Pre-event projections are simple.** They use a linear run-rate and one assumed show-up rate (75%). In 2025 they under-predicted, because group channels ramp late: as of 15 March the projection was 1,570 against an actual 2,050. A per-channel ramp curve is the next improvement.
 - **Per-campaign budgets are simulated** (spend share × total), because the source data has only a total budget.
 - **Thresholds were set with hindsight** on 2025 data. They are editable and should be re-validated in 2026.
-- **Attribution is the recorded first source.** No incrementality or control groups exist in the data. Bets 2 and 3 include A/B tests or holdouts for that reason.
+- **Each person is credited to the campaign recorded on their sign-up.** The data can't show what would have happened without a campaign, so bets 2 and 3 build in a comparison: half the referrers get each reward version, and 1 in 10 people get no reminder.
 - **The AI runs on Gemini's free tier**, which has rate limits. The model can still misread a question; tools, the calculator and the evidence trace reduce that risk but do not remove it. Chat history is stored only in the browser.
-- **I could not reach live Gemini or Supabase from the build environment.** The UI was tested end to end against a local PostgREST-compatible server backed by real Postgres (PGlite) and a scripted model. Run the live check in section 7 after deploying.
+- **Automated tests use a local copy of the database and a scripted AI model** (a PostgREST-compatible server backed by real Postgres via PGlite). Live answers depend on Gemini's free tier; the live check in section 7 covers them.
 - **Importing a workbook replaces the source tables**, including campaigns and targets. Tasks, team and settings are kept.
 
 ## 10. Design system, accessibility and CI (visual redesign; data, models and ranking unchanged)
-- **Brand:** see `docs/brand.md`. Anek Latin (Ek Type) for text, Martian Mono for numbers; a digits-only `Num` face renders figures inside sentences in the number font at the same size. One signature colour (RISA Signal Blue) plus a saturated 8-colour data palette. All colours are tokens in `src/theme/tokens.ts`, defined for light and dark.
+- **Brand:** see `docs/brand.md`. Anek Latin (Ek Type) for text, Martian Mono for numbers; a digits-only `Num` face renders figures inside sentences in the number font at the same size (chat answers use one typeface, for easier reading). Takeaway lines use a yellow callout token (`--callout`), checked for contrast like every other pair. One signature colour (RISA Signal Blue) plus a saturated 8-colour data palette. All colours are tokens in `src/theme/tokens.ts`, defined for light and dark.
 - **Themes:** a header toggle. The default follows `prefers-color-scheme`, and the choice is saved in `localStorage` (inside try/catch). Charts read the same tokens.
 - **Detail card:** every campaign, task, signal, KPI and change-log entry opens one card component with facts, formulas and sources. It docks in the right pane at 1024px and up, and becomes a bottom sheet below that (handle, swipe down or Esc).
 - **Responsive:** below 640px the campaign table becomes rows of campaign · share of spend · cost per visitor; other columns drop by container width and appear in the card. Chips wrap.
