@@ -35,6 +35,21 @@ In 2025 CampusFest wanted **2,200 people through the gate and got 2,050**, at �
 
 ---
 
+**Where to find what the brief asks for**
+
+| The brief asks for | Section |
+|---|---|
+| Research | [2. Research](#2-research) |
+| Data sources | [3. Data sources](#3-data-sources) |
+| Assumptions | [4. Assumptions](#4-assumptions) |
+| Detailed calculations | [5. Detailed calculations](#5-detailed-calculations) |
+| Prioritization framework | [6. Prioritization framework](#6-prioritization-framework) |
+| Setup instructions | [9. Setup instructions](#9-setup-instructions) |
+| Tools used | [10. Tools used](#10-tools-used) |
+| Known limitations | [11. Known limitations](#11-known-limitations) |
+
+---
+
 ## 1. What the product does
 
 | Need from the brief | Where it lives |
@@ -43,7 +58,7 @@ In 2025 CampusFest wanted **2,200 people through the gate and got 2,050**, at �
 | **Diagnose:** what works, what doesn't, bottlenecks, drivers | Campaign table (show-up, engagement, cancellations, ₹ per sign-up, ₹ per visitor vs the limit), leaks by campaign, gate failures, weekly trend per campaign, "largest leak" callout |
 | **Decide:** prioritise, allocate, scale / change / stop | **Decide** page: rules-based Scale / Keep / Fix / Stop board with reasons, budget allocation vs spend vs projection, reallocation simulator |
 | **Execute:** campaigns, tasks, owners, deadlines; edits update analytics | **Tasks** board (owners, due dates, overdue against the selected date, AI-created badge). Campaign edits (status, budget, owner), daily spend log, new campaigns, target versions, editable thresholds, team. Every edit is audit-logged and recalculates everything. |
-| **AI analyst and copilot** | **Ask the Growth Analyst** drawer on every page (details in section 4) |
+| **AI analyst and copilot** | **Ask the Growth Analyst** drawer on every page (details in section 8) |
 | **Changed data and constraints** | **Data & settings**: import a changed workbook (same format), reset to the original data, edit targets, budget and thresholds |
 
 **Time travel.** The *As of* date in the header (with presets: Mid Feb, Mid Mar, Event eve, Final) makes every view, and the AI, show the state at the end of that day in IST. Nothing that happened later is used. Before the event, visitors and cost per visitor are labelled **expected** (confirmed × assumed show-up); after it, they are actual.
@@ -60,7 +75,7 @@ In 2025 CampusFest wanted **2,200 people through the gate and got 2,050**, at �
 
 ---
 
-## 2. Research and data findings
+## 2. Research
 
 ### 2.1 Dataset hygiene (applied on import, shown in Data & settings)
 - Removed exact import duplicates by stable ID: 2 daily-marketing rows, 4 registration-history versions and 20 check-ins.
@@ -102,7 +117,46 @@ Why this matters: students are spread across many small colleges, so **societies
 
 ---
 
-## 3. Target model and calculations (`analysis/model.py`)
+## 3. Data sources
+
+**The RISA attendee dataset** (`public/data/Attendee_Dataset.xlsx`, provided with the assignment). It has these sheets: Event, Targets, Campaigns, Daily Marketing, People, Interest and Engagement, Registrations, Registration History and Check-ins, plus a Read me and a Field guide. Every rate, cost and show-up figure in the slides and the app comes from this file, cleaned as described in 2.1. No outside benchmarks are used for them. `analysis/model.py` reproduces every slide number from it, and `npm test` checks the app's numbers against independent Python calculations.
+
+**Public sources, used only for the city choice:**
+- AISHE 2021-22 (colleges per district), via [PTI / Careers360](https://news.careers360.com/up-has-highest-number-of-colleges-in-country-followed-maharashtra-karnataka-aishe-report).
+- AISHE 2023-24 (college density, students per college), via [Deccan Herald](https://www.deccanherald.com/education/karnataka-continues-to-record-highest-college-density-in-india-past-5-years-aishe-report-4067791).
+- Namma Metro ridership, via [NewsBytes](https://www.newsbytesapp.com/news/india/namma-metro-hits-new-high-over-10l-daily-riders/tldr).
+- Delhi comparison: [Higher Education Profile 2019-20](https://educationforallinindia.com/wp-content/uploads/2023/10/Higher-Education-Profile-2019-20-Ministry-of-Education.pdf) (Ministry of Education) and AISHE 2016-17 via [Frontline](https://www.pressreader.com/india/frontline/20180608/281565176429733).
+
+---
+
+## 4. Assumptions
+
+**About the data**
+- Only people from outside count toward the goal (3,625 of 3,685). Internal people, staff and test entries are left out.
+- A person who came on both days counts once.
+- A sign-up's status on any date is its latest version on or before that date.
+- Each person is credited to the campaign recorded on their sign-up. The 125 walk-ins are not credited to any campaign.
+- Per-campaign budgets are simulated (share of spend × total budget), because the data has only a total budget.
+- Before the event, expected visitors = confirmed people × 75% show-up.
+
+**About 2026** (base case, with stretch in brackets; section 5 shows how much each one moves the result)
+- Growing a channel costs 1.5× its 2025 rate per extra person (1.25×).
+- Cutting a channel loses people at its average 2025 cost.
+- The show-up programme prevents 20% of no-shows (35%).
+- 3 in 4 of the 60 people stuck at the gate get in (all of them).
+- 125 walk-ins, the same as 2025 (175).
+- The ₹10,000 reserve is held back (it goes to college societies).
+- Audience sizes are rough estimates (end of section 5).
+
+**About the plan**
+- The "how sure we are" weights (0.9, 0.75, 0.6) are judgement calls based on how strong the 2025 evidence is.
+- The stop, fix and scale thresholds were set with hindsight on 2025 data. They are editable in the app and should be re-checked in 2026.
+
+---
+
+## 5. Detailed calculations
+
+All of this is in `analysis/model.py`.
 
 **Goal metric:** distinct external people admitted and verified at the gate.
 
@@ -159,7 +213,9 @@ Why this matters: students are spread across many small colleges, so **societies
 - People who already showed interest: 2025 had 24,645 visits to the landing page.
 - The stretch case needs ~4,100 identified people, about 0.9% of ~4.8 lakh Bengaluru Urban students (1,106 × 433).
 
-## 4. Prioritisation framework (Slide 2)
+## 6. Prioritization framework
+
+This is the ranking on slide 2.
 
 **Score = extra visitors (from the model, base case) × how sure we are.** How sure we are depends on how strong the 2025 evidence is: high 0.9, medium-high 0.75, medium 0.6. Ties go to the bet with more visitors per ₹1,000, then the one that shows results sooner, then the one that depends on less.
 
@@ -173,7 +229,9 @@ Why this matters: students are spread across many small colleges, so **societies
 
 Deprioritised or rejected (reasons on the slide): ambassador expansion (held flat, paid per verified visitor), city-wide paid prospecting, macro-influencers, sign-up giveaways and discounts, billboards, and sponsor activations as an acquisition channel.
 
-## 5. Experimentation and decision rules (Slide 3, built into the app)
+## 7. Experimentation and decision rules
+
+These are on slide 3 and built into the app.
 
 - The most we can pay per visitor = budget ÷ visitor goal (₹136 in 2025).
 - **STOP:** a visitor costs more than 2× that.
@@ -185,7 +243,7 @@ All thresholds and assumptions are editable under Data & settings and recalculat
 
 ---
 
-## 6. The AI Growth Analyst
+## 8. The AI Growth Analyst
 
 **Design: the model never does maths in its head.** It answers through tools that call the same Postgres functions as the dashboard, so the chat and the charts always agree, including after edits or a re-import.
 
@@ -214,7 +272,9 @@ All thresholds and assumptions are editable under Data & settings and recalculat
 
 ---
 
-## 7. Setup and deployment (about 15 minutes, all free tiers)
+## 9. Setup instructions
+
+About 15 minutes, all on free tiers.
 
 1. **Supabase.** Create a project at supabase.com. In the **SQL Editor**, paste all of `supabase/schema.sql` and click **Run**. Then go to **Project Settings → API** and copy the **Project URL** and the **anon / publishable key**.
 2. **Gemini key.** Create one at https://aistudio.google.com/apikey.
@@ -237,23 +297,25 @@ All thresholds and assumptions are editable under Data & settings and recalculat
 
 ---
 
-## 8. Tools used
+## 10. Tools used
 - **App:** React 18, TypeScript, Vite, Tailwind CSS, Recharts, lucide-react, react-markdown. **Data:** Supabase (Postgres, PostgREST). **Import:** SheetJS (`xlsx`). **AI:** Gemini API (function calling). **Hosting:** Vercel (static site plus a serverless function).
 - **Analysis and testing:** Python (pandas) for independent checks and the target model; PGlite for SQL tests; Playwright and Chrome for UI walkthroughs and the slide PDF.
 - **AI assistance:** built with Claude (Anthropic) as an AI collaborator for data analysis, code, slides and this README. All numbers were verified against the dataset by scripts in this repo.
 - **Reused vs written:** no templates were used. Open-source libraries are as listed above. Every metric definition, SQL function and agent tool was written for this project.
 
-## 9. Known limitations
+## 11. Known limitations
 - **No login.** Anyone with the link can read and edit (demo choice). **Reset to original** restores everything. Production would add Supabase Auth and role-based RLS.
 - **Pre-event projections are simple.** They use a linear run-rate and one assumed show-up rate (75%). In 2025 they under-predicted, because group channels ramp late: as of 15 March the projection was 1,570 against an actual 2,050. A per-channel ramp curve is the next improvement.
 - **Per-campaign budgets are simulated** (spend share × total), because the source data has only a total budget.
 - **Thresholds were set with hindsight** on 2025 data. They are editable and should be re-validated in 2026.
 - **Each person is credited to the campaign recorded on their sign-up.** The data can't show what would have happened without a campaign, so bets 2 and 3 build in a comparison: half the referrers get each reward version, and 1 in 10 people get no reminder.
 - **The AI runs on Gemini's free tier**, which has rate limits. The model can still misread a question; tools, the calculator and the evidence trace reduce that risk but do not remove it. Chat history is stored only in the browser.
-- **Automated tests use a local copy of the database and a scripted AI model** (a PostgREST-compatible server backed by real Postgres via PGlite). Live answers depend on Gemini's free tier; the live check in section 7 covers them.
+- **Automated tests use a local copy of the database and a scripted AI model** (a PostgREST-compatible server backed by real Postgres via PGlite). Live answers depend on Gemini's free tier; the live check in section 9 covers them.
 - **Importing a workbook replaces the source tables**, including campaigns and targets. Tasks, team and settings are kept.
 
-## 10. Design system, accessibility and CI (visual redesign; data, models and ranking unchanged)
+## 12. Design system, accessibility and CI
+
+This was a visual redesign; the data, models and ranking did not change.
 - **Brand:** see `docs/brand.md`. Anek Latin (Ek Type) for text, Martian Mono for numbers; a digits-only `Num` face renders figures inside sentences in the number font at the same size (chat answers use one typeface, for easier reading). Takeaway lines use a yellow callout token (`--callout`), checked for contrast like every other pair. One signature colour (RISA Signal Blue) plus a saturated 8-colour data palette. All colours are tokens in `src/theme/tokens.ts`, defined for light and dark.
 - **Themes:** a header toggle. The default follows `prefers-color-scheme`, and the choice is saved in `localStorage` (inside try/catch). Charts read the same tokens.
 - **Detail card:** every campaign, task, signal, KPI and change-log entry opens one card component with facts, formulas and sources. It docks in the right pane at 1024px and up, and becomes a bottom sheet below that (handle, swipe down or Esc).
